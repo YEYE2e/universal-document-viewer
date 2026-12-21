@@ -1,0 +1,32 @@
+@inherits LayoutComponentBase
+
+<MudThemeProvider @bind-IsDarkMode="_isDarkMode" Theme="_theme" />
+<MudPopoverProvider />
+<MudDialogProvider />
+<MudSnackbarProvider />
+
+<MudLayout>
+    <MudAppBar Elevation="1" Dense="true">
+        <MudText Typo="Typo.h6" Class="ml-2">Universal Document Viewer — MudBlazor Showcase</MudText>
+        <MudSpacer />
+        <MudTooltip Text="Toggle light / dark theme">
+            <MudIconButton Icon="@(_isDarkMode ? Icons.Material.Filled.LightMode : Icons.Material.Filled.DarkMode)"
+                           Color="Color.Inherit"
+                           aria-label="Toggle theme"
+                           OnClick="ToggleTheme" />
+        </MudTooltip>
+    </MudAppBar>
+
+    <MudMainContent Class="pa-4">
+        <CascadingValue Name="IsDarkMode" Value="_isDarkMode">
+            @Body
+        </CascadingValue>
+    </MudMainContent>
+</MudLayout>
+
+@code {
+    private bool _isDarkMode;
+    private readonly MudTheme _theme = new();
+
+    private void ToggleTheme() => _isDarkMode = !_isDarkMode;
+}

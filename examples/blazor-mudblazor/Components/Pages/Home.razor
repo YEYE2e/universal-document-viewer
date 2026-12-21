@@ -1,0 +1,184 @@
+@page "/"
+@inject IDialogService DialogService
+@inject IWebHostEnvironment Env
+
+<PageTitle>UDV — Blazor &amp; MudBlazor</PageTitle>
+
+<MudStack Spacing="4">
+    <MudPaper Class="pa-4" Elevation="2">
+        <MudStack Row="true" AlignItems="AlignItems.Center" Justify="Justify.SpaceBetween" Class="mb-3" Style="flex-wrap: wrap; gap: 8px;">
+            <div>
+                <MudText Typo="Typo.h5">MudPaper + Razor Wrapper (&lt;DocumentViewer&gt;)</MudText>
+                <MudText Typo="Typo.body2" Color="Color.Secondary">
+                    Dynamic switching, byte[] loading, and typed C# events without touching the JS core.
+                </MudText>
+            </div>
+            <MudStack Row="true" Spacing="2">
+                <MudButton Variant="Variant.Outlined" Color="Color.Primary" OnClick="@(() => OpenInDialog("/samples/sample.pdf", "sample.pdf"))">
+                    Open MudDialog
+                </MudButton>
+                <MudButton Variant="Variant.Outlined" Color="Color.Secondary" OnClick="@(() => _drawerOpen = !_drawerOpen)">
+                    Toggle MudDrawer
+                </MudButton>
+                <MudButton Variant="Variant.Filled" Color="Color.Primary" OnClick="LoadProtectedBytesAsync">
+                    Load Protected Bytes
+                </MudButton>
+            </MudStack>
+        </MudStack>
+
+        <DocumentViewer @ref="_mainViewer"
+                        Id="main-mud-viewer"
+                        Src="@(_protectedBytes is null ? _activeSrc : null)"
+                        Data="@_protectedBytes"
+                        FileName="@_activeName"
+                        Theme="@ActiveTheme"
+                        Language="@_language"
+                        ReadOnly="true"
+                        Height="460px"
+                        FitMode="width"
+                        OnLoad="HandleLoaded"
+                        OnError="HandleError"
+                        OnPageChange="HandlePageChange" />
+    </MudPaper>
+
+    <MudPaper Class="pa-3" Elevation="1">
+        <MudText Typo="Typo.subtitle1" Class="mb-2">MudPaper + Direct Native Web Component (&lt;document-viewer&gt;)</MudText>
+        <document-viewer id="direct-element-viewer"
+                         src="/samples/sample.md"
+                         filename="sample.md"
+                         theme="@ActiveTheme"
+                         language="@_language"
+                         toolbar
+                         readonly
+                         style="width: 100%; height: 280px;">
+        </document-viewer>
+    </MudPaper>
+
+    <MudTabs Elevation="2" Rounded="true" ApplyEffectsToContainer="true" TabPanelsClass="pa-3">
+        <MudTabPanel Text="PDF">
+            <DocumentViewer Src="/samples/sample.pdf" FileName="sample.pdf" Theme="@ActiveTheme" Height="380px" FitMode="width" />
+        </MudTabPanel>
+        <MudTabPanel Text="Word (DOCX)">
+            <DocumentViewer Src="/samples/sample.docx" FileName="sample.docx" Theme="@ActiveTheme" Height="380px" />
+        </MudTabPanel>
+        <MudTabPanel Text="Excel (XLSX)">
+            <DocumentViewer Src="/samples/sample.xlsx" FileName="sample.xlsx" Theme="@ActiveTheme" Height="380px" />
+        </MudTabPanel>
+        <MudTabPanel Text="SVG (Sanitized)">
+            <DocumentViewer Src="/samples/clean.svg" FileName="clean.svg" Theme="@ActiveTheme" Height="340px" />
+        </MudTabPanel>
+        <MudTabPanel Text="Markdown">
+            <DocumentViewer Src="/samples/sample.md" FileName="sample.md" Theme="@ActiveTheme" Height="340px" />
+        </MudTabPanel>
+        <MudTabPanel Text="Audio (WAV)">
+            <DocumentViewer Src="/samples/sample.wav" FileName="sample.wav" Theme="@ActiveTheme" Height="220px" />
+        </MudTabPanel>
+    </MudTabs>
+
+    <MudGrid>
+        <MudItem xs="12" md="7">
+            <MudCard Elevation="2">
+                <MudCardHeader>
+                    <CardHeaderContent>
+                        <MudText Typo="Typo.h6">MudCard Embedded Viewer</MudText>
+                        <MudText Typo="Typo.body2" Color="Color.Secondary">Compact container adapting via CSS container queries.</MudText>
+                    </CardHeaderContent>
+                </MudCardHeader>
+                <MudCardContent>
+                    <DocumentViewer Src="/samples/sample.json" FileName="sample.json" Theme="@ActiveTheme" Height="280px" />
+                </MudCardContent>
+            </MudCard>
+        </MudItem>
+        <MudItem xs="12" md="5">
+            <MudCard Elevation="2" Style="height: 100%;">
+                <MudCardHeader>
+                    <CardHeaderContent>
+                        <MudText Typo="Typo.h6">Event Telemetry</MudText>
+                    </CardHeaderContent>
+                </MudCardHeader>
+                <MudCardContent>
+                    <MudList T="string" Dense="true">
+                        @if (_events.Count == 0)
+                        {
+                            <MudListItem T="string" Text="Waiting for viewer events..." />
+                        }
+                        @foreach (var ev in _events.Take(8))
+                        {
+                            <MudListItem T="string" Text="@ev" />
+                        }
+                    </MudList>
+                </MudCardContent>
+            </MudCard>
+        </MudItem>
+    </MudGrid>
+</MudStack>
+
+<MudDrawer @bind-Open="_drawerOpen" Anchor="Anchor.End" Elevation="3" Variant="DrawerVariant.Temporary" Width="min(520px, 90vw)">
+    <MudDrawerHeader>
+        <MudText Typo="Typo.h6">Drawer Preview</MudText>
+        <MudSpacer />
+        <MudIconButton Icon="@Icons.Material.Filled.Close" OnClick="@(() => _drawerOpen = false)" aria-label="Close drawer" />
+    </MudDrawerHeader>
+    <div class="pa-3" style="height: calc(100% - 64px);">
+        @if (_drawerOpen)
+        {
+            <DocumentViewer Src="/samples/sample.pdf" FileName="sample.pdf" Theme="@ActiveTheme" Height="100%" FitMode="width" />
+        }
+    </div>
+</MudDrawer>
+
+@code {
+    [CascadingParameter(Name = "IsDarkMode")]
+    private bool IsDarkMode { get; set; }
+
+    private DocumentViewer? _mainViewer;
+    private string _activeSrc = "/samples/sample.pdf";
+    private string _activeName = "sample.pdf";
+    private string _language = "en";
+    private byte[]? _protectedBytes;
+    private bool _drawerOpen;
+    private readonly List<string> _events = [];
+
+    private string ActiveTheme => IsDarkMode ? "dark" : "light";
+
+    private async Task OpenInDialog(string src, string name)
+    {
+        var parameters = new DialogParameters<DocumentPreviewDialog>
+        {
+            { x => x.Src, src },
+            { x => x.FileName, name },
+            { x => x.Theme, ActiveTheme },
+        };
+        var options = new DialogOptions { MaxWidth = MaxWidth.Large, FullWidth = true, CloseButton = true };
+        await DialogService.ShowAsync<DocumentPreviewDialog>($"Preview: {name}", parameters, options);
+    }
+
+    private Task LoadProtectedBytesAsync()
+    {
+        // In production, fetch authorized bytes via an authenticated HttpClient or server service
+        // without placing bearer tokens in HTML attributes.
+        var path = Path.Combine(Env.WebRootPath, "samples", "sample.pdf");
+        if (File.Exists(path))
+        {
+            _protectedBytes = File.ReadAllBytes(path);
+            _activeName = "protected-bytes.pdf";
+            _events.Insert(0, $"[bytes] Prepared {_protectedBytes.Length:N0} bytes for viewer");
+        }
+        return Task.CompletedTask;
+    }
+
+    private void HandleLoaded(DocumentLoadedEventArgs args)
+    {
+        _events.Insert(0, $"[loaded] {args.Filename} ({args.Format}, {args.PageCount}p, {args.DurationMs:F0}ms)");
+    }
+
+    private void HandleError(DocumentErrorEventArgs args)
+    {
+        _events.Insert(0, $"[error] {args.Code}: {args.Message}");
+    }
+
+    private void HandlePageChange(DocumentPageChangeEventArgs args)
+    {
+        _events.Insert(0, $"[page] {args.Page}/{args.TotalPages}");
+    }
+}

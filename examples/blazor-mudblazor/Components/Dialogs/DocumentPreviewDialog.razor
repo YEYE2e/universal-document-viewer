@@ -1,0 +1,24 @@
+<MudDialog>
+    <DialogContent>
+        <DocumentViewer Src="@Src"
+                        FileName="@FileName"
+                        Theme="@Theme"
+                        ReadOnly="true"
+                        Height="520px"
+                        FitMode="width" />
+    </DialogContent>
+    <DialogActions>
+        <MudButton Color="Color.Primary" OnClick="Close">Close</MudButton>
+    </DialogActions>
+</MudDialog>
+
+@code {
+    [CascadingParameter]
+    private IMudDialogInstance MudDialog { get; set; } = default!;
+
+    [Parameter] public string Src { get; set; } = "/samples/sample.pdf";
+    [Parameter] public string FileName { get; set; } = "sample.pdf";
+    [Parameter] public string Theme { get; set; } = "auto";
+
+    private void Close() => MudDialog.Close();
+}

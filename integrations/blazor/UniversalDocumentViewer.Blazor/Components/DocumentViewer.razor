@@ -1,0 +1,20 @@
+@namespace UniversalDocumentViewer.Blazor.Components
+@implements IAsyncDisposable
+
+<document-viewer @ref="_elementRef"
+                 id="@Id"
+                 class="@Class"
+                 style="@CombinedStyle"
+                 filename="@FileName"
+                 mime-type="@MimeType"
+                 theme="@Theme"
+                 language="@Language"
+                 fit-mode="@FitMode"
+                 toolbar="@(Toolbar ? "true" : "false")"
+                 readonly="@(ReadOnly ? "" : null)"
+                 allow-download="@(AllowDownload ? "true" : "false")"
+                 allow-print="@(AllowPrint ? "true" : "false")"
+                 initial-page="@InitialPage"
+                 initial-zoom="@InitialZoom.ToString(System.Globalization.CultureInfo.InvariantCulture)"
+                 @attributes="AdditionalAttributes">
+</document-viewer>

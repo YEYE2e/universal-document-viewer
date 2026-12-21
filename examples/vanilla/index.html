@@ -1,0 +1,141 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <meta name="color-scheme" content="light dark" />
+    <title>Universal Document Viewer — Vanilla Demo</title>
+    <style>
+      :root {
+        color-scheme: light dark;
+        --bg: #f8fafc;
+        --panel: #ffffff;
+        --border: #e2e8f0;
+        --text: #0f172a;
+        --muted: #475569;
+        --accent: #2563eb;
+      }
+      @media (prefers-color-scheme: dark) {
+        :root {
+          --bg: #0f172a;
+          --panel: #1e293b;
+          --border: #334155;
+          --text: #f1f5f9;
+          --muted: #94a3b8;
+          --accent: #60a5fa;
+        }
+      }
+      body {
+        margin: 0;
+        font-family: system-ui, -apple-system, 'Segoe UI', Roboto, sans-serif;
+        background: var(--bg);
+        color: var(--text);
+      }
+      header {
+        display: flex;
+        flex-wrap: wrap;
+        gap: 10px;
+        align-items: center;
+        justify-content: space-between;
+        padding: 12px 20px;
+        background: var(--panel);
+        border-bottom: 1px solid var(--border);
+      }
+      header h1 {
+        font-size: 16px;
+        margin: 0;
+      }
+      .controls {
+        display: flex;
+        flex-wrap: wrap;
+        gap: 8px;
+        align-items: center;
+      }
+      button, select, input[type='file'] {
+        font: inherit;
+        font-size: 13px;
+        padding: 6px 10px;
+        border: 1px solid var(--border);
+        border-radius: 6px;
+        background: var(--panel);
+        color: var(--text);
+        cursor: pointer;
+      }
+      button:hover {
+        border-color: var(--accent);
+      }
+      main {
+        padding: 16px 20px;
+        display: grid;
+        gap: 16px;
+        grid-template-columns: 1fr 280px;
+      }
+      @media (max-width: 900px) {
+        main { grid-template-columns: 1fr; }
+      }
+      .log {
+        background: var(--panel);
+        border: 1px solid var(--border);
+        border-radius: 8px;
+        padding: 12px;
+        font-family: ui-monospace, monospace;
+        font-size: 12px;
+        max-height: 620px;
+        overflow: auto;
+      }
+      .log h2 { font-family: system-ui, sans-serif; font-size: 14px; margin: 0 0 8px; }
+      .log-entry { padding: 4px 0; border-bottom: 1px solid var(--border); word-break: break-word; }
+    </style>
+  </head>
+  <body>
+    <header>
+      <h1>Universal Document Viewer — Vanilla JS Demo</h1>
+      <div class="controls">
+        <select id="sample-select" aria-label="Sample document">
+          <option value="/sample.pdf">PDF (multi-page)</option>
+          <option value="/sample.docx">Word (DOCX)</option>
+          <option value="/sample.xlsx">Excel (XLSX, multi-sheet)</option>
+          <option value="/large.xlsx">Excel (5,000 rows virtualized)</option>
+          <option value="/sample.csv">CSV (grid / raw toggle)</option>
+          <option value="/sample.png">PNG Image</option>
+          <option value="/clean.svg">SVG (sanitized)</option>
+          <option value="/sample.md">Markdown</option>
+          <option value="/sample.json">JSON</option>
+          <option value="/sample.xml">XML</option>
+          <option value="/sample.log">Log File</option>
+          <option value="/sample.wav">WAV Audio</option>
+          <option value="/sample.pptx">PPTX (conversion required)</option>
+        </select>
+        <input id="file-input" type="file" aria-label="Open local file" />
+        <select id="theme-select" aria-label="Theme">
+          <option value="auto">Theme: Auto</option>
+          <option value="light">Theme: Light</option>
+          <option value="dark">Theme: Dark</option>
+        </select>
+        <select id="lang-select" aria-label="Language">
+          <option value="en">EN</option>
+          <option value="es">ES</option>
+        </select>
+      </div>
+    </header>
+
+    <main>
+      <document-viewer
+        id="viewer"
+        src="/sample.pdf"
+        filename="sample.pdf"
+        theme="auto"
+        toolbar
+        readonly
+        style="width: 100%; height: 640px;"
+      ></document-viewer>
+
+      <aside class="log" aria-label="Viewer events">
+        <h2>Event Log</h2>
+        <div id="event-log"></div>
+      </aside>
+    </main>
+
+    <script type="module" src="./main.ts"></script>
+  </body>
+</html>
