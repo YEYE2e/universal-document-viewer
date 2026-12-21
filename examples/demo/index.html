@@ -1,0 +1,115 @@
+<!doctype html>
+<html lang="es">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <meta name="color-scheme" content="light dark" />
+    <title>Universal Document Viewer — Demo Interactivo</title>
+    <link rel="stylesheet" href="./styles.css" />
+    <script type="module" src="./udv/index.js"></script>
+  </head>
+  <body>
+    <header class="topbar">
+      <div class="brand">
+        <h1>Universal Document Viewer</h1>
+        <span class="version-pill">v0.1.1 · Local Demo</span>
+      </div>
+      <div style="display: flex; gap: 8px; flex-wrap: wrap;">
+        <button id="btn-auth-demo" class="btn" type="button">
+          Probar PDF autenticado (header JS)
+        </button>
+        <button id="btn-clear" class="btn" type="button">Limpiar visor</button>
+      </div>
+    </header>
+
+    <div class="layout">
+      <aside class="sidebar">
+        <section class="card">
+          <h2>Archivo local</h2>
+          <div id="dropzone" class="dropzone" role="button" tabindex="0" aria-label="Soltar archivo o seleccionar">
+            <p>Arrastra y suelta cualquier archivo aquí</p>
+            <button id="btn-pick" class="btn btn-primary" type="button">Seleccionar archivo</button>
+            <input id="file-input" type="file" hidden />
+          </div>
+        </section>
+
+        <section class="card">
+          <h2>Configuración en vivo</h2>
+          <div class="controls-row">
+            <label class="field">
+              Tema
+              <select id="ctrl-theme">
+                <option value="auto">Auto</option>
+                <option value="light">Claro</option>
+                <option value="dark">Oscuro</option>
+              </select>
+            </label>
+            <label class="field">
+              Idioma
+              <select id="ctrl-lang">
+                <option value="es">Español</option>
+                <option value="en">English</option>
+              </select>
+            </label>
+          </div>
+          <label class="field" style="margin-bottom: 10px;">
+            Ajuste inicial (fit-mode)
+            <select id="ctrl-fit">
+              <option value="width">Ancho (width)</option>
+              <option value="auto">Auto</option>
+              <option value="page">Página (page)</option>
+              <option value="actual">Real 100% (actual)</option>
+            </select>
+          </label>
+          <div class="toggles">
+            <label><input id="ctrl-toolbar" type="checkbox" checked /> Toolbar</label>
+            <label><input id="ctrl-readonly" type="checkbox" /> Readonly</label>
+            <label><input id="ctrl-download" type="checkbox" checked /> Descargar</label>
+            <label><input id="ctrl-print" type="checkbox" checked /> Imprimir</label>
+          </div>
+        </section>
+
+        <section class="card">
+          <h2>Muestras por formato</h2>
+          <div id="samples-grid" class="samples-grid"></div>
+        </section>
+      </aside>
+
+      <main class="workspace">
+        <div class="viewer-shell">
+          <document-viewer
+            id="viewer"
+            theme="auto"
+            language="es"
+            fit-mode="width"
+            toolbar="true"
+            allow-download="true"
+            allow-print="true"
+            style="width: 100%; height: 100%;"
+          ></document-viewer>
+        </div>
+
+        <section class="telemetry">
+          <div class="card">
+            <h2>Inspector del documento</h2>
+            <table class="meta-table">
+              <tbody id="inspector-body">
+                <tr><th>Estado</th><td>Esperando archivo…</td></tr>
+              </tbody>
+            </table>
+          </div>
+          <div class="card">
+            <h2>Consola de eventos</h2>
+            <div id="events-log" class="events-log"></div>
+          </div>
+        </section>
+      </main>
+    </div>
+
+    <div id="global-drop" class="global-drop-overlay" hidden>
+      <div class="global-drop-box">Suelta el archivo para previsualizarlo</div>
+    </div>
+
+    <script type="module" src="./app.js"></script>
+  </body>
+</html>

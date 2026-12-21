@@ -36,7 +36,13 @@ export default tseslint.config(
     },
   },
   {
-    files: ['tests/**/*.ts', 'tests/**/*.mjs', 'benchmarks/**/*.mjs', 'scripts/**/*.mjs'],
+    files: [
+      'tests/**/*.ts',
+      'tests/**/*.mjs',
+      'benchmarks/**/*.mjs',
+      'scripts/**/*.mjs',
+      'examples/demo/**/*.js',
+    ],
     languageOptions: {
       globals: {
         console: 'readonly',
@@ -46,6 +52,10 @@ export default tseslint.config(
         fetch: 'readonly',
         document: 'readonly',
         window: 'readonly',
+        performance: 'readonly',
+        File: 'readonly',
+        DataTransfer: 'readonly',
+        DragEvent: 'readonly',
         setTimeout: 'readonly',
         clearTimeout: 'readonly',
       },
