@@ -1,0 +1,130 @@
+name: CI
+
+on:
+  push:
+    branches: [main]
+    tags: ['v*']
+  pull_request:
+    branches: [main]
+
+permissions:
+  contents: read
+
+jobs:
+  js-build-and-test:
+    name: Build, Lint, Unit & Package Verify
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 24
+          cache: npm
+
+      - name: Install dependencies
+        run: npm ci
+
+      - name: Type check
+        run: npm run typecheck
+
+      - name: Lint
+        run: npm run lint
+
+      - name: Generate test fixtures
+        run: npm run fixtures:generate
+
+      - name: Unit & integration tests
+        run: npm run test:unit
+
+      - name: Build dual distributions
+        run: npm run build
+
+      - name: Bundle budget check
+        run: npm run bench:bundle
+
+      - name: Verify packed npm tarball outside repository
+        run: npm run verify:pack
+
+      - name: Dependency audit (high/critical)
+        run: npm run audit:deps
+
+      - name: Upload built dist artifact
+        uses: actions/upload-artifact@v4
+        with:
+          name: udv-dist
+          path: dist/
+          retention-days: 7
+
+  e2e-cross-browser:
+    name: Playwright E2E (${{ matrix.browser }})
+    needs: js-build-and-test
+    runs-on: ubuntu-latest
+    strategy:
+      fail-fast: false
+      matrix:
+        browser: [chromium, firefox, webkit]
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 24
+          cache: npm
+
+      - name: Install dependencies
+        run: npm ci
+
+      - name: Download built dist artifact
+        uses: actions/download-artifact@v4
+        with:
+          name: udv-dist
+          path: dist/
+
+      - name: Generate test fixtures
+        run: npm run fixtures:generate
+
+      - name: Install Playwright browser (${{ matrix.browser }})
+        run: npx playwright install --with-deps ${{ matrix.browser }}
+
+      - name: Run Playwright E2E tests
+        run: npx playwright test --project=${{ matrix.browser }}
+
+      - name: Upload Playwright report on failure
+        if: failure()
+        uses: actions/upload-artifact@v4
+        with:
+          name: playwright-report-${{ matrix.browser }}
+          path: playwright-report/
+          retention-days: 7
+
+  dotnet-blazor:
+    name: Blazor RCL & MudBlazor Showcase Build
+    needs: js-build-and-test
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 24
+          cache: npm
+
+      - uses: actions/setup-dotnet@v4
+        with:
+          dotnet-version: 10.0.x
+
+      - name: Download built dist artifact
+        uses: actions/download-artifact@v4
+        with:
+          name: udv-dist
+          path: dist/
+
+      - name: Sync standalone assets and sample fixtures
+        run: |
+          npm ci --ignore-scripts
+          npm run fixtures:generate
+          npm run sync:blazor
+
+      - name: Build Blazor RCL and MudBlazor Demo
+        run: dotnet build examples/blazor-mudblazor/UniversalDocumentViewer.MudDemo.csproj -c Release
