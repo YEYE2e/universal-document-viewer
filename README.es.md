@@ -1,4 +1,4 @@
-# Universal Document Viewer (`v0.1.0`)
+# Universal Document Viewer (`v0.1.1`)
 
 [English](README.md) · [Política de seguridad](SECURITY.md) · [Changelog](CHANGELOG.md) · [Contribuir](CONTRIBUTING.md)
 
@@ -30,6 +30,25 @@ npm install universal-document-viewer
 ### Standalone / Sin bundler / Blazor
 
 Utiliza el build ESM autocontenido en `dist/standalone/` (adjunto en la GitHub Release `v0.1.0`) o referencia la librería Razor opcional `UniversalDocumentViewer.Blazor`.
+
+## Demo Local Interactiva (Drag & Drop)
+
+Prueba todos los formatos soportados, arrastra archivos locales, cambia tema/idioma e inspecciona eventos en vivo:
+
+```bash
+npm run demo
+# Abrir http://127.0.0.1:4180
+```
+
+Demo Blazor y MudBlazor:
+
+```bash
+npm run build
+npm run fixtures:generate
+npm run sync:blazor
+dotnet run --project examples/blazor-mudblazor/UniversalDocumentViewer.MudDemo.csproj
+# Abrir http://127.0.0.1:5189
+```
 
 ## Inicio Rápido
 

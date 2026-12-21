@@ -3,6 +3,21 @@
 All notable changes to `universal-document-viewer` will be documented in this file.
 This project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.html) and [Keep a Changelog](https://keepachangelog.com/en/1.1.0/).
 
+## [0.1.1] - 2026-12-21
+
+### Fixed
+
+- **File/ContentProvider filename precedence**: `load(file)` now prefers `options?.filename`, `File.name`, or `ContentProvider.filename` over a stale `filename` HTML attribute.
+- **DOCX visual fidelity (light & dark themes)**: overrode `docx-preview`'s injected gray wrapper background to blend with `--udv-bg`, added breathable table cell padding fallback, and clamped `fit-mode="width"` zoom to avoid horizontal clipping.
+- **Explicit resource teardown**: zeroed PDF canvas backing buffers (`width = 0; height = 0`) and cleared `activeBytes`, `lastSource`, viewport, sidebar, and sheet tabs synchronously on `disconnect` / `destroy`.
+- **Reconnect listener guard**: prevented duplicate `keydown` / `fullscreenchange` listeners when `<document-viewer>` is moved and reconnected in the DOM.
+- **Blazor demo DX**: added `Properties/launchSettings.json` (`ASPNETCORE_ENVIRONMENT=Development`) and `Components/Pages/Error.razor` so `dotnet run` works out-of-the-box.
+
+### Added
+
+- Interactive local drag-and-drop demo app (`npm run demo`) under `examples/demo/` covering file selection, drag & drop, all 22 format & security sample buttons, live configuration controls, Document Inspector, Events Console, and authenticated PDF loading.
+- Independent audit script (`scripts/audit-v010.mjs`) and report (`docs/audit-v0.1.0.md`) verifying release artifacts, subpath loading, lazy-loading wire bytes, large documents (50-page PDF, 25k-row XLSX, 2 MB log), 100-cycle memory stability, auth flows, malicious documents, and Blazor/MudBlazor stress checks.
+
 ## [0.1.0] - 2026-12-21
 
 ### Added
