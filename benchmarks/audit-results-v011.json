@@ -1,0 +1,323 @@
+{
+  "mode": "post-fix",
+  "auditedAt": "2026-12-21T22:00:45.381Z",
+  "releaseArtifacts": {
+    "mode": "local-dist-post-fix"
+  },
+  "subpathRequests": {
+    "xlsxDetails": {
+      "sheets": 2,
+      "mergedColSpan": 1
+    },
+    "failedAssetRequests": []
+  },
+  "lazyLoadingMatrix": {
+    "sample.png": {
+      "assets": [
+        "index.js",
+        "chunks/url-validator-CldK-kEl.js",
+        "chunks/zip-guard-DLF9Ylv2.js",
+        "chunks/i18n-CdfqohNl.js",
+        "chunks/sanitizer-BMUyRh0H.js",
+        "chunks/image-DWslz1Pk.js"
+      ],
+      "totalRawBytes": 93993
+    },
+    "sample.txt": {
+      "assets": [
+        "index.js",
+        "chunks/i18n-CdfqohNl.js",
+        "chunks/url-validator-CldK-kEl.js",
+        "chunks/zip-guard-DLF9Ylv2.js",
+        "chunks/sanitizer-BMUyRh0H.js",
+        "chunks/text-CKMt7V3B.js"
+      ],
+      "totalRawBytes": 94355
+    },
+    "sample.wav": {
+      "assets": [
+        "index.js",
+        "chunks/url-validator-CldK-kEl.js",
+        "chunks/zip-guard-DLF9Ylv2.js",
+        "chunks/i18n-CdfqohNl.js",
+        "chunks/sanitizer-BMUyRh0H.js",
+        "chunks/media-Be21gSlz.js"
+      ],
+      "totalRawBytes": 91294
+    },
+    "clean.svg": {
+      "assets": [
+        "index.js",
+        "chunks/i18n-CdfqohNl.js",
+        "chunks/url-validator-CldK-kEl.js",
+        "chunks/zip-guard-DLF9Ylv2.js",
+        "chunks/sanitizer-BMUyRh0H.js",
+        "chunks/image-DWslz1Pk.js",
+        "chunks/purify.es-BE4Fqdd5.js"
+      ],
+      "totalRawBytes": 134250
+    },
+    "sample.md": {
+      "assets": [
+        "index.js",
+        "chunks/url-validator-CldK-kEl.js",
+        "chunks/sanitizer-BMUyRh0H.js",
+        "chunks/zip-guard-DLF9Ylv2.js",
+        "chunks/i18n-CdfqohNl.js",
+        "chunks/text-CKMt7V3B.js",
+        "chunks/marked.esm-BWQuiTFn.js"
+      ],
+      "totalRawBytes": 169405
+    },
+    "sample.docx": {
+      "assets": [
+        "index.js",
+        "chunks/url-validator-CldK-kEl.js",
+        "chunks/i18n-CdfqohNl.js",
+        "chunks/zip-guard-DLF9Ylv2.js",
+        "chunks/sanitizer-BMUyRh0H.js",
+        "chunks/word-DgG67Hqd.js",
+        "chunks/docx-preview-CN2a5VZX.js"
+      ],
+      "totalRawBytes": 322733
+    },
+    "sample.xlsx": {
+      "assets": [
+        "index.js",
+        "chunks/url-validator-CldK-kEl.js",
+        "chunks/i18n-CdfqohNl.js",
+        "chunks/sanitizer-BMUyRh0H.js",
+        "chunks/zip-guard-DLF9Ylv2.js",
+        "chunks/spreadsheet-EyK9-DME.js",
+        "workers/spreadsheet.worker-B63H-Igw.js"
+      ],
+      "totalRawBytes": 456385
+    },
+    "sample.pdf": {
+      "assets": [
+        "index.js",
+        "chunks/url-validator-CldK-kEl.js",
+        "chunks/i18n-CdfqohNl.js",
+        "chunks/zip-guard-DLF9Ylv2.js",
+        "chunks/sanitizer-BMUyRh0H.js",
+        "chunks/pdf-BgrVJGXQ.js",
+        "chunks/pdf-BtEEqARi.js",
+        "workers/pdf.worker.min.mjs"
+      ],
+      "totalRawBytes": 1934931
+    }
+  },
+  "largeDocs": {
+    "pdf_50_pages": {
+      "elapsedMs": 304.9,
+      "byteLength": 96954,
+      "pageCount": 50,
+      "domRows": 0,
+      "domLogLines": 0,
+      "before": {
+        "heapMb": 1.21,
+        "nodes": 24,
+        "listeners": 0
+      },
+      "active": {
+        "heapMb": 2.18,
+        "nodes": 329,
+        "listeners": 20
+      },
+      "afterDestroy": {
+        "heapMb": 2.13,
+        "nodes": 18,
+        "listeners": 0
+      }
+    },
+    "xlsx_25000_rows": {
+      "elapsedMs": 798,
+      "byteLength": 7086889,
+      "pageCount": 1,
+      "domRows": 49,
+      "domLogLines": 0,
+      "before": {
+        "heapMb": 1.06,
+        "nodes": 18,
+        "listeners": 0
+      },
+      "active": {
+        "heapMb": 6.02,
+        "nodes": 850,
+        "listeners": 19
+      },
+      "afterDestroy": {
+        "heapMb": 1.25,
+        "nodes": 18,
+        "listeners": 0
+      }
+    },
+    "log_2mb": {
+      "elapsedMs": 101.1,
+      "byteLength": 2097165,
+      "pageCount": 1,
+      "domRows": 0,
+      "domLogLines": 4762,
+      "before": {
+        "heapMb": 1.06,
+        "nodes": 18,
+        "listeners": 0
+      },
+      "active": {
+        "heapMb": 1.44,
+        "nodes": 23933,
+        "listeners": 17
+      },
+      "afterDestroy": {
+        "heapMb": 1.22,
+        "nodes": 18,
+        "listeners": 0
+      }
+    }
+  },
+  "memory100Cycles": {
+    "snapshots": [
+      {
+        "cycle": 0,
+        "heapMb": 3.8,
+        "nodes": 53,
+        "listeners": 1
+      },
+      {
+        "cycle": 25,
+        "heapMb": 4.23,
+        "nodes": 172,
+        "listeners": 16
+      },
+      {
+        "cycle": 50,
+        "heapMb": 4.47,
+        "nodes": 65,
+        "listeners": 1
+      },
+      {
+        "cycle": 75,
+        "heapMb": 4.67,
+        "nodes": 154,
+        "listeners": 16
+      },
+      {
+        "cycle": 100,
+        "heapMb": 4.72,
+        "nodes": 148,
+        "listeners": 16
+      }
+    ],
+    "heapDeltaMb": 0.92,
+    "nodeDelta": 95,
+    "listenerDelta": 15
+  },
+  "authChecks": [
+    {
+      "label": "unauth_401",
+      "ok": false,
+      "errorCode": "HTTP_ERROR",
+      "statusCode": 401,
+      "leakedToken": false
+    },
+    {
+      "label": "bearer_header_callback",
+      "ok": true,
+      "format": "pdf",
+      "leakedToken": false
+    },
+    {
+      "label": "cookie_credentials",
+      "ok": true,
+      "format": "pdf",
+      "leakedToken": false
+    },
+    {
+      "label": "custom_fetch",
+      "ok": true,
+      "format": "pdf",
+      "leakedToken": false
+    },
+    {
+      "label": "content_provider",
+      "ok": true,
+      "format": "pdf",
+      "leakedToken": false
+    }
+  ],
+  "securityBattery": [
+    {
+      "label": "xss_svg",
+      "loadedFormat": "svg",
+      "xssTriggered": false,
+      "badScripts": 0,
+      "jsLinks": 0
+    },
+    {
+      "label": "xss_markdown",
+      "loadedFormat": "markdown",
+      "xssTriggered": false,
+      "badScripts": 0,
+      "jsLinks": 0
+    },
+    {
+      "label": "malicious_docx_js_link",
+      "loadedFormat": "docx",
+      "xssTriggered": false,
+      "badScripts": 0,
+      "jsLinks": 0
+    },
+    {
+      "label": "traversal_zip_docx",
+      "errorCode": "SECURITY_VIOLATION",
+      "xssTriggered": false,
+      "badScripts": 0,
+      "jsLinks": 0
+    },
+    {
+      "label": "zip_bomb_docx",
+      "errorCode": "SECURITY_VIOLATION",
+      "xssTriggered": false,
+      "badScripts": 0,
+      "jsLinks": 0
+    },
+    {
+      "label": "spoofed_pdf_as_png",
+      "loadedFormat": "pdf",
+      "xssTriggered": false,
+      "badScripts": 0,
+      "jsLinks": 0
+    },
+    {
+      "label": "javascript_url",
+      "errorCode": "SECURITY_VIOLATION",
+      "xssTriggered": false,
+      "badScripts": 0,
+      "jsLinks": 0
+    },
+    {
+      "label": "oversized_cap",
+      "errorCode": "FILE_TOO_LARGE",
+      "xssTriggered": false,
+      "badScripts": 0,
+      "jsLinks": 0
+    },
+    {
+      "label": "stale_filename_attr_with_file",
+      "loadedFormat": "txt",
+      "xssTriggered": false,
+      "badScripts": 0,
+      "jsLinks": 0
+    },
+    {
+      "label": "filename_precedence_check",
+      "expected": "dropped-note.txt",
+      "actual": "dropped-note.txt"
+    }
+  ],
+  "blazorStress": {
+    "tabsCycled": 6,
+    "dialogCycles": 5,
+    "consoleErrors": []
+  }
+}

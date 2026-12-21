@@ -1,7 +1,7 @@
 {
-  "measuredAt": "2026-12-21T21:39:16.001Z",
+  "measuredAt": "2026-12-21T21:58:45.845Z",
   "coreBudgetKbGzip": 30,
-  "standaloneCoreGzipKb": 17.58,
+  "standaloneCoreGzipKb": 17.78,
   "standalone": [
     {
       "file": "chunks/url-validator-CldK-kEl.js",
@@ -52,10 +52,10 @@
       "brotliBytes": 1741
     },
     {
-      "file": "chunks/word-CdAOd2T8.js",
-      "rawBytes": 5941,
-      "gzipBytes": 2257,
-      "brotliBytes": 1909
+      "file": "chunks/word-DgG67Hqd.js",
+      "rawBytes": 6662,
+      "gzipBytes": 2493,
+      "brotliBytes": 2096
     },
     {
       "file": "chunks/spreadsheet-EyK9-DME.js",
@@ -64,10 +64,10 @@
       "brotliBytes": 3115
     },
     {
-      "file": "chunks/pdf-DPEHcfNV.js",
-      "rawBytes": 14983,
-      "gzipBytes": 4591,
-      "brotliBytes": 3958
+      "file": "chunks/pdf-BgrVJGXQ.js",
+      "rawBytes": 15088,
+      "gzipBytes": 4610,
+      "brotliBytes": 3961
     },
     {
       "file": "chunks/purify.es-BE4Fqdd5.js",
@@ -77,9 +77,9 @@
     },
     {
       "file": "index.js",
-      "rawBytes": 75735,
-      "gzipBytes": 18004,
-      "brotliBytes": 15576
+      "rawBytes": 76765,
+      "gzipBytes": 18206,
+      "brotliBytes": 15693
     },
     {
       "file": "chunks/marked.esm-BWQuiTFn.js",
@@ -126,34 +126,34 @@
       "brotliBytes": 99792
     },
     {
-      "file": "chunks/core-entry-DaPTYCFf.js",
-      "rawBytes": 84442,
-      "gzipBytes": 21179,
-      "brotliBytes": 18159
+      "file": "chunks/core-entry-DWU-dbzH.js",
+      "rawBytes": 85472,
+      "gzipBytes": 21388,
+      "brotliBytes": 18291
     },
     {
-      "file": "chunks/image-T0VaZCEt.js",
+      "file": "chunks/image-CSwPWNDA.js",
       "rawBytes": 5046,
-      "gzipBytes": 1894,
-      "brotliBytes": 1610
+      "gzipBytes": 1895,
+      "brotliBytes": 1608
     },
     {
-      "file": "chunks/media-DY1Vpxyr.js",
+      "file": "chunks/media-DtbC0FgC.js",
       "rawBytes": 2352,
-      "gzipBytes": 1045,
+      "gzipBytes": 1044,
       "brotliBytes": 879
     },
     {
-      "file": "chunks/pdf-B8iMx209.js",
-      "rawBytes": 14987,
-      "gzipBytes": 4591,
-      "brotliBytes": 3943
+      "file": "chunks/pdf-BvnABdR9.js",
+      "rawBytes": 15092,
+      "gzipBytes": 4610,
+      "brotliBytes": 3955
     },
     {
-      "file": "chunks/spreadsheet-yLiY7ocF.js",
+      "file": "chunks/spreadsheet-AW7JPZzd.js",
       "rawBytes": 10477,
-      "gzipBytes": 3563,
-      "brotliBytes": 3091
+      "gzipBytes": 3566,
+      "brotliBytes": 3092
     },
     {
       "file": "chunks/spreadsheet.worker-CywDuTj-.js",
@@ -162,10 +162,10 @@
       "brotliBytes": 661
     },
     {
-      "file": "chunks/text-DNR8r5NE.js",
+      "file": "chunks/text-CpDZXINO.js",
       "rawBytes": 5358,
-      "gzipBytes": 2028,
-      "brotliBytes": 1716
+      "gzipBytes": 2029,
+      "brotliBytes": 1718
     },
     {
       "file": "chunks/url-validator-CldK-kEl.js",
@@ -174,21 +174,21 @@
       "brotliBytes": 850
     },
     {
-      "file": "chunks/word-Cv-1Lgrs.js",
-      "rawBytes": 5859,
-      "gzipBytes": 2218,
-      "brotliBytes": 1866
+      "file": "chunks/word-DSKrvez3.js",
+      "rawBytes": 6580,
+      "gzipBytes": 2455,
+      "brotliBytes": 2048
     },
     {
       "file": "core.js",
       "rawBytes": 984,
-      "gzipBytes": 529,
-      "brotliBytes": 422
+      "gzipBytes": 530,
+      "brotliBytes": 421
     },
     {
       "file": "index.js",
       "rawBytes": 1110,
-      "gzipBytes": 605,
+      "gzipBytes": 606,
       "brotliBytes": 491
     },
     {
