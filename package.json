@@ -1,0 +1,111 @@
+{
+  "name": "universal-document-viewer",
+  "version": "0.1.0",
+  "description": "Zero-dependency core native Web Component (<document-viewer>) for universal, secure, lazy-loaded document viewing in any web framework including vanilla JS, React, Vue, Angular, and Blazor/MudBlazor.",
+  "type": "module",
+  "license": "MIT",
+  "author": "Universal Document Viewer Contributors",
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/YEYE2e/universal-document-viewer.git"
+  },
+  "homepage": "https://github.com/YEYE2e/universal-document-viewer#readme",
+  "bugs": {
+    "url": "https://github.com/YEYE2e/universal-document-viewer/issues"
+  },
+  "keywords": [
+    "document-viewer",
+    "web-component",
+    "custom-element",
+    "shadow-dom",
+    "pdf",
+    "docx",
+    "xlsx",
+    "csv",
+    "markdown",
+    "svg",
+    "blazor",
+    "mudblazor",
+    "framework-agnostic"
+  ],
+  "sideEffects": [
+    "./dist/index.js"
+  ],
+  "main": "./dist/index.js",
+  "module": "./dist/index.js",
+  "types": "./dist/types/index.d.ts",
+  "exports": {
+    ".": {
+      "types": "./dist/types/index.d.ts",
+      "import": "./dist/index.js"
+    },
+    "./core": {
+      "types": "./dist/types/core-entry.d.ts",
+      "import": "./dist/core.js"
+    },
+    "./providers/gotenberg": {
+      "types": "./dist/types/providers/gotenberg.d.ts",
+      "import": "./dist/providers/gotenberg.js"
+    },
+    "./standalone": {
+      "types": "./dist/types/index.d.ts",
+      "import": "./dist/standalone/index.js"
+    },
+    "./workers/pdf.worker.min.mjs": "./dist/workers/pdf.worker.min.mjs",
+    "./package.json": "./package.json"
+  },
+  "files": [
+    "dist",
+    "LICENSE",
+    "THIRD_PARTY_NOTICES.md",
+    "README.md",
+    "README.es.md"
+  ],
+  "engines": {
+    "node": ">=20.19.0"
+  },
+  "scripts": {
+    "clean": "node scripts/clean.mjs",
+    "build:npm": "vite build --config vite.config.ts",
+    "build:standalone": "vite build --config vite.standalone.config.ts",
+    "build:types": "tsc -p tsconfig.build.json",
+    "build:assets": "node scripts/copy-assets.mjs",
+    "build": "npm run clean && npm run build:npm && npm run build:standalone && npm run build:types && npm run build:assets",
+    "sync:blazor": "node scripts/sync-blazor-assets.mjs",
+    "dev": "vite --config vite.dev.config.ts",
+    "typecheck": "tsc -p tsconfig.json --noEmit",
+    "lint": "eslint .",
+    "lint:fix": "eslint . --fix",
+    "format": "prettier --write \"src/**/*.ts\" \"tests/**/*.ts\" \"scripts/**/*.mjs\" \"benchmarks/**/*.mjs\"",
+    "format:check": "prettier --check \"src/**/*.ts\" \"tests/**/*.ts\" \"scripts/**/*.mjs\" \"benchmarks/**/*.mjs\"",
+    "fixtures:generate": "node tests/fixtures/generate-fixtures.mjs",
+    "test:unit": "vitest run",
+    "test:unit:watch": "vitest",
+    "test:e2e": "playwright test",
+    "test:e2e:chromium": "playwright test --project=chromium",
+    "bench:bundle": "node benchmarks/bundle-size.mjs",
+    "bench:runtime": "node benchmarks/runtime-bench.mjs",
+    "verify:pack": "node scripts/verify-pack.mjs",
+    "audit:deps": "npm audit --audit-level=high"
+  },
+  "dependencies": {
+    "@e965/xlsx": "^0.20.3",
+    "docx-preview": "^0.4.1",
+    "dompurify": "^3.5.2",
+    "jszip": "^3.10.2",
+    "marked": "^18.4.2",
+    "pdfjs-dist": "^6.5.438"
+  },
+  "devDependencies": {
+    "@eslint/js": "^10.0.1",
+    "@playwright/test": "^1.66.1",
+    "@types/node": "^24.0.0",
+    "eslint": "^10.17.0",
+    "jsdom": "^31.3.0",
+    "prettier": "^3.10.3",
+    "typescript": "^5.9.3",
+    "typescript-eslint": "^8.77.0",
+    "vite": "^8.4.5",
+    "vitest": "^5.1.2"
+  }
+}

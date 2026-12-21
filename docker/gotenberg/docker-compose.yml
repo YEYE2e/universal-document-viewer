@@ -1,0 +1,23 @@
+# Local Gotenberg deployment for optional office/presentation conversion to PDF.
+#
+# SECURITY:
+# - Bound to 127.0.0.1 only so it is NOT exposed directly to the public internet.
+# - Always place Gotenberg behind your own authenticated backend proxy (e.g. ASP.NET Core / Node.js)
+#   that validates user permissions, enforces file size limits, and checks MIME types before forwarding.
+# - Never send documents to third-party conversion services automatically.
+
+services:
+  gotenberg:
+    image: gotenberg/gotenberg:8
+    container_name: udv-gotenberg
+    ports:
+      - "127.0.0.1:3000:3000"
+    command:
+      - "gotenberg"
+      - "--api-timeout=45s"
+      - "--libreoffice-auto-start=true"
+    restart: unless-stopped
+    security_opt:
+      - no-new-privileges:true
+    mem_limit: 1g
+    cpus: 1.5
