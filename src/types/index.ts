@@ -34,6 +34,7 @@ export type DocumentCategory =
   | 'image'
   | 'text'
   | 'media'
+  | 'presentation'
   | 'convertible'
   | 'unknown';
 

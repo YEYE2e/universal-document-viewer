@@ -1,10 +1,15 @@
 const SAMPLES = [
+  { label: 'Excel estilizado', url: '/files/excel-styled.xlsx', name: 'excel-styled.xlsx', ref: 'excel-styled.png' },
+  { label: 'Word layout/imágenes', url: '/files/word-layout.docx', name: 'word-layout.docx', ref: 'word-layout.png' },
+  { label: 'PowerPoint (4 slides)', url: '/files/presentation.pptx', name: 'presentation.pptx', ref: 'presentation.png' },
   { label: 'PDF (3 págs)', url: '/files/sample.pdf', name: 'sample.pdf' },
-  { label: 'DOCX', url: '/files/sample.docx', name: 'sample.docx' },
+  { label: 'DOCX básico', url: '/files/sample.docx', name: 'sample.docx' },
   { label: 'XLSX (2 hojas)', url: '/files/sample.xlsx', name: 'sample.xlsx' },
   { label: 'XLSX (5,000 filas)', url: '/files/large.xlsx', name: 'large.xlsx' },
   { label: 'XLS', url: '/files/sample.xls', name: 'sample.xls' },
   { label: 'CSV (tabla/texto)', url: '/files/sample.csv', name: 'sample.csv' },
+  { label: 'PNG panorámica', url: '/files/image-wide.png', name: 'image-wide.png' },
+  { label: 'PNG vertical', url: '/files/image-tall.png', name: 'image-tall.png' },
   { label: 'PNG', url: '/files/sample.png', name: 'sample.png' },
   { label: 'GIF', url: '/files/sample.gif', name: 'sample.gif' },
   { label: 'BMP', url: '/files/sample.bmp', name: 'sample.bmp' },
@@ -15,7 +20,7 @@ const SAMPLES = [
   { label: 'LOG', url: '/files/sample.log', name: 'sample.log' },
   { label: 'Markdown', url: '/files/sample.md', name: 'sample.md' },
   { label: 'Audio WAV', url: '/files/sample.wav', name: 'sample.wav' },
-  { label: 'PPTX (conversión)', url: '/files/sample.pptx', name: 'sample.pptx' },
+  { label: 'ODP (conversión)', url: '/files/sample.odp', name: 'sample.odp' },
   { label: 'SVG XSS test', url: '/files/xss.svg', name: 'xss.svg', security: true },
   { label: 'MD XSS test', url: '/files/xss.md', name: 'xss.md', security: true },
   { label: 'PDF suplantado (.txt)', url: '/files/spoofed.txt', name: 'spoofed.txt', security: true },
@@ -30,9 +35,55 @@ const fileInput = document.getElementById('file-input');
 const btnPick = document.getElementById('btn-pick');
 const btnAuth = document.getElementById('btn-auth-demo');
 const btnClear = document.getElementById('btn-clear');
+const btnCompare = document.getElementById('btn-compare');
+const compareGrid = document.getElementById('compare-grid');
+const refPane = document.getElementById('ref-pane');
+const refImg = document.getElementById('ref-img');
+const refTitle = document.getElementById('ref-title');
+const refEngine = document.getElementById('ref-engine');
 const samplesGrid = document.getElementById('samples-grid');
 const inspectorBody = document.getElementById('inspector-body');
 const eventsLog = document.getElementById('events-log');
+
+let refManifest = { references: {}, engine: 'LibreOffice' };
+let compareActive = false;
+let currentRefFile = null;
+
+fetch('/references/manifest.json')
+  .then((r) => (r.ok ? r.json() : null))
+  .then((data) => {
+    if (data && data.references) refManifest = data;
+  })
+  .catch(() => {});
+
+function syncReferencePane(filename) {
+  const refName = refManifest.references?.[filename] ?? null;
+  currentRefFile = refName;
+  btnCompare.hidden = !refName;
+  if (!refName) {
+    compareActive = false;
+    refPane.hidden = true;
+    compareGrid.classList.remove('is-comparing');
+    return;
+  }
+  refTitle.textContent = `Referencia: ${filename} (pág. 1)`;
+  refEngine.textContent = refManifest.engine || 'LibreOffice';
+  refImg.src = `/references/${refName}`;
+  if (compareActive) {
+    refPane.hidden = false;
+    compareGrid.classList.add('is-comparing');
+  }
+}
+
+btnCompare.addEventListener('click', () => {
+  if (!currentRefFile) return;
+  compareActive = !compareActive;
+  refPane.hidden = !compareActive;
+  compareGrid.classList.toggle('is-comparing', compareActive);
+  btnCompare.textContent = compareActive
+    ? 'Ocultar referencia LibreOffice'
+    : 'Comparar con referencia LibreOffice';
+});
 
 function formatSize(bytes) {
   if (bytes < 1024) return `${bytes} B`;
@@ -161,6 +212,7 @@ btnAuth.addEventListener('click', async () => {
 
 btnClear.addEventListener('click', () => {
   void viewer.clear();
+  syncReferencePane('');
   setInspector([['Estado', 'Esperando archivo…']]);
 });
 
@@ -173,6 +225,7 @@ viewer.addEventListener('document-loading', (e) => {
 viewer.addEventListener('document-loaded', (e) => {
   const d = e.detail;
   logEvent('document-loaded', d, 'is-loaded');
+  syncReferencePane(d.filename);
   const enabledCaps = Object.entries(d.capabilities)
     .filter(([, v]) => (Array.isArray(v) ? v.length > 0 : Boolean(v)))
     .map(([k]) => k)

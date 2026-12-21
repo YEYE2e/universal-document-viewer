@@ -1,0 +1,11 @@
+{
+  "generatedAt": "2026-12-21T22:35:04.393Z",
+  "engine": "LibreOffice 26.8.2.2 680(Build:2)",
+  "containerImage": "gotenberg/gotenberg:8",
+  "dpi": 144,
+  "references": {
+    "word-layout.docx": "word-layout.png",
+    "excel-styled.xlsx": "excel-styled.png",
+    "presentation.pptx": "presentation.png"
+  }
+}

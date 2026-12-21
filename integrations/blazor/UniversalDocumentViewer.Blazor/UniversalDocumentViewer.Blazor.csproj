@@ -5,14 +5,14 @@
     <Nullable>enable</Nullable>
     <ImplicitUsings>enable</ImplicitUsings>
     <TreatWarningsAsErrors>true</TreatWarningsAsErrors>
-    <Version>0.1.1</Version>
+    <Version>0.2.0</Version>
     <PackageId>UniversalDocumentViewer.Blazor</PackageId>
     <Authors>Universal Document Viewer Contributors</Authors>
     <Description>Lightweight prerender-safe Razor wrapper around the native &lt;document-viewer&gt; Web Component for Blazor WebAssembly, Server, Web App, and MudBlazor.</Description>
     <PackageLicenseExpression>MIT</PackageLicenseExpression>
     <RepositoryUrl>https://github.com/YEYE2e/universal-document-viewer</RepositoryUrl>
     <RepositoryType>git</RepositoryType>
-    <PackageTags>blazor;mudblazor;document-viewer;web-component;pdf;docx;xlsx</PackageTags>
+    <PackageTags>blazor;mudblazor;document-viewer;web-component;pdf;docx;xlsx;pptx</PackageTags>
   </PropertyGroup>
 
   <ItemGroup>

@@ -120,12 +120,12 @@ test('renders multi-sheet XLSX with virtual scrolling on 5,000 rows', async ({ p
   const tabs = page.locator('document-viewer .udv-sheet-tab');
   await expect(tabs).toHaveCount(2);
   await tabs.nth(1).click();
-  await expect(page.locator('document-viewer table.udv-sheet-table')).toContainText('Widget A');
+  await expect(page.locator('document-viewer .udv-sheet-cells-layer')).toContainText('Widget A');
 
-  // Switch to 5,000-row workbook and assert DOM row count stays virtualized (< 120 rows)
+  // Switch to 5,000-row workbook and assert DOM row header count stays virtualized (< 120 rows)
   await mountViewer(page, { src: '/files/large.xlsx', filename: 'large.xlsx' });
   await page.waitForFunction(() => (window.__loadedEvents?.length ?? 0) > 0, { timeout: 15_000 });
-  const domRowCount = await page.locator('document-viewer tbody tr').count();
+  const domRowCount = await page.locator('document-viewer .udv-sheet-row-header-cell').count();
   expect(domRowCount).toBeGreaterThan(10);
   expect(domRowCount).toBeLessThan(120);
 });
@@ -150,7 +150,7 @@ test('renders WAV audio via native HTML audio controls', async ({ page }) => {
   await expect(page.locator('document-viewer audio[controls]')).toBeVisible();
 });
 
-test('handles empty, corrupt, unsupported, HTTP 404/500, and PPTX conversion-required', async ({
+test('handles empty, corrupt, unsupported, HTTP 404/500, and ODP conversion-required', async ({
   page,
 }) => {
   await page.goto('/e2e');
@@ -159,7 +159,7 @@ test('handles empty, corrupt, unsupported, HTTP 404/500, and PPTX conversion-req
     ['/files/empty.pdf', 'EMPTY_FILE'],
     ['/files/corrupt.pdf', 'CORRUPT_FILE'],
     ['/files/unsupported.xyz', 'UNSUPPORTED_FORMAT'],
-    ['/files/sample.pptx', 'CONVERSION_REQUIRED'],
+    ['/files/sample.odp', 'CONVERSION_REQUIRED'],
     ['/files/missing.pdf', 'HTTP_ERROR'],
     ['/api/server-error.pdf', 'HTTP_ERROR'],
   ] as const) {
@@ -168,6 +168,29 @@ test('handles empty, corrupt, unsupported, HTTP 404/500, and PPTX conversion-req
     const err = await page.evaluate(() => window.__errorEvents?.[0]);
     expect(err?.code).toBe(expectedCode);
   }
+});
+
+test('renders PPTX directly in browser with slides, shapes, tables, and thumbnails', async ({
+  page,
+}) => {
+  await page.goto('/e2e');
+  await mountViewer(page, {
+    src: '/files/presentation.pptx',
+    filename: 'presentation.pptx',
+    toolbar: 'true',
+  });
+  await page.waitForFunction(() => (window.__loadedEvents?.length ?? 0) > 0, { timeout: 15_000 });
+  const loaded = await page.evaluate(() => window.__loadedEvents?.[0]);
+  expect(loaded?.format).toBe('pptx');
+  expect(loaded?.rendererId).toBe('pptx');
+  expect(loaded?.pageCount).toBe(4);
+  await expect(page.locator('document-viewer .udv-pptx-slide').first()).toContainText(
+    'Universal Document Viewer',
+  );
+  await page.locator('document-viewer button[aria-label="Toggle thumbnails"]').click();
+  await expect(page.locator('document-viewer .udv-thumb-btn img').first()).toBeVisible({
+    timeout: 10_000,
+  });
 });
 
 test('supports authenticated requestConfig without tokens in HTML attributes', async ({ page }) => {

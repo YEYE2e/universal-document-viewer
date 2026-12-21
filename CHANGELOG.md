@@ -3,6 +3,26 @@
 All notable changes to `universal-document-viewer` will be documented in this file.
 This project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.html) and [Keep a Changelog](https://keepachangelog.com/en/1.1.0/).
 
+## [0.2.0] - 2026-12-21
+
+### Added
+
+- **Direct browser PowerPoint (`.pptx`) renderer** (`src/renderers/pptx/`) with zero new runtime dependencies: 16:9/custom slide dimensions, themes, slide masters/layouts, placeholders, solid/gradient/image backgrounds, 19+ SVG preset geometries + custom paths, rotation/flip/alpha transparency, `<p:grpSp>` grouped transforms, tables with `gridSpan`/`rowSpan`, connectors with arrowheads and dashed strokes, cropped/rounded images, lazy slide mounting via `IntersectionObserver`, SVG thumbnails, zoom, fit modes, and fullscreen.
+- **Shared zero-dependency OOXML foundation** (`src/ooxml/`): pure-TS XML parser (Web Worker and Node safe), ECMA-376 unit conversions, theme/indexed/tint color resolver, and relationship path resolver.
+- **Excel OOXML visual fidelity engine** (`src/renderers/spreadsheet/ooxml-xlsx.ts` & `charts.ts`): background fills, font families/sizes/colors, bold/italic/underline/strike, borders/styles, horizontal & vertical alignment (`justifyContent`), `wrapText`, indent, merged cells, custom column widths/row heights, hidden rows/columns, currency/date/percent formats, Excel theme colors + HSL tints + indexed palette `0..65`, conditional formatting (`cellIs`, `containsText`, `aboveAverage`, `top10`, `colorScale`, `dataBar` smooth gradients), embedded anchored PNG/SVG images, and lightweight native SVG charts (`bar`, `column`, `line`, `pie`, `area`) with rounded Y-axis ticks.
+- **Word OOXML layout reconciliation** (`src/renderers/word/ooxml-layout-fix.ts`): fixes `docx-preview` floating image bugs (`wrapSquare`/`wrapTight`/`wrapThrough`/`wrapTopAndBottom`/`wrapNone`), `behindDoc` z-index stacking, paragraph-anchored vertical origin, cross-browser `overflow: hidden` `srcRect` crops, rotated inline axis-aligned bounding-box margins, exact paper dimensions, and unclipped sizer+scale zoom.
+- **Optional `preferConversionFormats` property** on `<document-viewer>` so hosts can opt in to routing PPTX/DOCX through `ConversionProvider` (e.g., Gotenberg) for ultra-complex files without losing direct browser viewing.
+- **Authentic LibreOffice `26.8.2.2` reference generator** (`scripts/generate-office-references.mjs`), rich synthetic fixtures (`excel-styled.xlsx`, `word-layout.docx`, `presentation.pptx`, `image-wide.png`, `image-tall.png`, `sample.odp`), visual regression E2E suite (`tests/e2e/visual-fidelity.spec.ts`), and side-by-side LibreOffice comparison toggle in the interactive demo (`npm run demo`).
+- **ADRs**: [ADR-007](docs/adr/ADR-007-excel-ooxml-fidelity-engine.md), [ADR-008](docs/adr/ADR-008-word-layout-and-image-reconciliation.md), and [ADR-009](docs/adr/ADR-009-direct-pptx-browser-renderer.md).
+- **Visual comparison report**: [docs/v0.2.0-visual-comparison.md](docs/v0.2.0-visual-comparison.md).
+
+### Changed
+
+- Upgraded Spreadsheet renderer from HTML `<table>` to true 2D CSS Grid virtualization (sticky pinned row/col headers, binary-search cumulative offsets) keeping workbook colors on a faithful light-paper palette even when viewer dark mode is active (unused viewport gutter blends with dark chrome).
+- Upgraded `ImageRenderer` with exact rotated bounding frame (`.udv-image-frame`), safe `margin: auto` centering, `image-orientation: from-image`, `img.decode()` for EXIF, and `ResizeObserver` for `MudDialog`/`MudTabs` dynamic resizing.
+- Changed `FORMAT_CATEGORIES.pptx` from `'convertible'` to `'presentation'`; legacy `.ppt`, `.doc`, `.odt`, `.ods`, and `.odp` remain on `ConversionProvider`.
+- Updated Blazor & MudBlazor showcase (`Home.razor`) with a `PowerPoint (PPTX)` tab and rich `word-layout.docx` / `excel-styled.xlsx` fixtures.
+
 ## [0.1.1] - 2026-12-21
 
 ### Fixed

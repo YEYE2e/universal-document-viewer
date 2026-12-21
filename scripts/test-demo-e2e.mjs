@@ -35,15 +35,27 @@ try {
   await page.waitForSelector('document-viewer canvas', { timeout: 15_000 });
   console.log('Demo initial PDF sample rendered');
 
-  // Switch to DOCX and capture screenshot of the full demo app
-  await page.getByRole('button', { name: 'DOCX' }).click();
+  // Switch to Word layout and verify comparison toggle appears when reference manifest exists
+  await page.getByRole('button', { name: 'Word layout/imágenes' }).click();
   await page.waitForSelector('document-viewer .udv-word-body', { timeout: 15_000 });
   await page.waitForTimeout(300);
 
+  // Switch to Excel styled and verify LibreOffice reference comparison toggle
+  await page.getByRole('button', { name: 'Excel estilizado' }).click();
+  await page.waitForSelector('document-viewer .udv-sheet-cells-layer', { timeout: 15_000 });
+  await page.waitForTimeout(250);
+  const compareBtn = page.locator('#btn-compare');
+  if (!(await compareBtn.isHidden())) {
+    await compareBtn.click();
+    await page.waitForSelector('#ref-pane img', { timeout: 10_000 });
+    console.log('Demo LibreOffice reference split-view verified (excel-styled.xlsx)');
+    await compareBtn.click();
+  }
+
   // Switch to XLSX 5,000 rows
   await page.getByRole('button', { name: 'XLSX (5,000 filas)' }).click();
-  await page.waitForSelector('document-viewer table.udv-sheet-table', { timeout: 15_000 });
-  const rowCount = await page.locator('document-viewer tbody tr').count();
+  await page.waitForSelector('document-viewer .udv-sheet-cells-layer', { timeout: 15_000 });
+  const rowCount = await page.locator('document-viewer .udv-sheet-row-header-cell').count();
   if (rowCount >= 120) throw new Error(`Expected virtualized rows, got ${rowCount}`);
   console.log(`Demo XLSX 5,000 rows virtualized (${rowCount} DOM rows)`);
 

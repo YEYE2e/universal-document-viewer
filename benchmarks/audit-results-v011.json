@@ -1,13 +1,13 @@
 {
   "mode": "post-fix",
-  "auditedAt": "2026-12-21T22:00:45.381Z",
+  "auditedAt": "2026-12-21T22:40:30.940Z",
   "releaseArtifacts": {
     "mode": "local-dist-post-fix"
   },
   "subpathRequests": {
     "xlsxDetails": {
       "sheets": 2,
-      "mergedColSpan": 1
+      "mergedColSpan": 0
     },
     "failedAssetRequests": []
   },
@@ -16,100 +16,103 @@
       "assets": [
         "index.js",
         "chunks/url-validator-CldK-kEl.js",
+        "chunks/i18n-DhS1axeL.js",
         "chunks/zip-guard-DLF9Ylv2.js",
-        "chunks/i18n-CdfqohNl.js",
         "chunks/sanitizer-BMUyRh0H.js",
-        "chunks/image-DWslz1Pk.js"
+        "chunks/image-1BosnBEW.js"
       ],
-      "totalRawBytes": 93993
+      "totalRawBytes": 100097
     },
     "sample.txt": {
       "assets": [
         "index.js",
-        "chunks/i18n-CdfqohNl.js",
         "chunks/url-validator-CldK-kEl.js",
+        "chunks/i18n-DhS1axeL.js",
         "chunks/zip-guard-DLF9Ylv2.js",
         "chunks/sanitizer-BMUyRh0H.js",
-        "chunks/text-CKMt7V3B.js"
+        "chunks/text-DW3X4Lrk.js"
       ],
-      "totalRawBytes": 94355
+      "totalRawBytes": 99300
     },
     "sample.wav": {
       "assets": [
         "index.js",
         "chunks/url-validator-CldK-kEl.js",
+        "chunks/i18n-DhS1axeL.js",
         "chunks/zip-guard-DLF9Ylv2.js",
-        "chunks/i18n-CdfqohNl.js",
         "chunks/sanitizer-BMUyRh0H.js",
-        "chunks/media-Be21gSlz.js"
+        "chunks/media-JuU371De.js"
       ],
-      "totalRawBytes": 91294
+      "totalRawBytes": 96239
     },
     "clean.svg": {
       "assets": [
         "index.js",
-        "chunks/i18n-CdfqohNl.js",
         "chunks/url-validator-CldK-kEl.js",
+        "chunks/i18n-DhS1axeL.js",
         "chunks/zip-guard-DLF9Ylv2.js",
         "chunks/sanitizer-BMUyRh0H.js",
-        "chunks/image-DWslz1Pk.js",
+        "chunks/image-1BosnBEW.js",
         "chunks/purify.es-BE4Fqdd5.js"
       ],
-      "totalRawBytes": 134250
+      "totalRawBytes": 140354
     },
     "sample.md": {
       "assets": [
         "index.js",
         "chunks/url-validator-CldK-kEl.js",
-        "chunks/sanitizer-BMUyRh0H.js",
+        "chunks/i18n-DhS1axeL.js",
         "chunks/zip-guard-DLF9Ylv2.js",
-        "chunks/i18n-CdfqohNl.js",
-        "chunks/text-CKMt7V3B.js",
+        "chunks/sanitizer-BMUyRh0H.js",
+        "chunks/text-DW3X4Lrk.js",
         "chunks/marked.esm-BWQuiTFn.js"
       ],
-      "totalRawBytes": 169405
+      "totalRawBytes": 174350
     },
     "sample.docx": {
       "assets": [
         "index.js",
         "chunks/url-validator-CldK-kEl.js",
-        "chunks/i18n-CdfqohNl.js",
+        "chunks/i18n-DhS1axeL.js",
         "chunks/zip-guard-DLF9Ylv2.js",
         "chunks/sanitizer-BMUyRh0H.js",
-        "chunks/word-DgG67Hqd.js",
-        "chunks/docx-preview-CN2a5VZX.js"
+        "chunks/word-BSL4oqQX.js",
+        "chunks/rolldown-runtime-hbEyPPdJ.js",
+        "chunks/units-BYKq17AA.js",
+        "chunks/jszip.min-DoShDQ4L.js",
+        "chunks/docx-preview-C4W3noq5.js"
       ],
-      "totalRawBytes": 322733
+      "totalRawBytes": 343230
     },
     "sample.xlsx": {
       "assets": [
         "index.js",
         "chunks/url-validator-CldK-kEl.js",
-        "chunks/i18n-CdfqohNl.js",
         "chunks/sanitizer-BMUyRh0H.js",
+        "chunks/i18n-DhS1axeL.js",
         "chunks/zip-guard-DLF9Ylv2.js",
-        "chunks/spreadsheet-EyK9-DME.js",
-        "workers/spreadsheet.worker-B63H-Igw.js"
+        "chunks/spreadsheet-09FGMUPW.js",
+        "workers/spreadsheet.worker-CPhdOMg8.js"
       ],
-      "totalRawBytes": 456385
+      "totalRawBytes": 589139
     },
     "sample.pdf": {
       "assets": [
         "index.js",
         "chunks/url-validator-CldK-kEl.js",
-        "chunks/i18n-CdfqohNl.js",
         "chunks/zip-guard-DLF9Ylv2.js",
         "chunks/sanitizer-BMUyRh0H.js",
-        "chunks/pdf-BgrVJGXQ.js",
+        "chunks/i18n-DhS1axeL.js",
+        "chunks/pdf-CEB83IoO.js",
         "chunks/pdf-BtEEqARi.js",
         "workers/pdf.worker.min.mjs"
       ],
-      "totalRawBytes": 1934931
+      "totalRawBytes": 1939876
     }
   },
   "largeDocs": {
     "pdf_50_pages": {
-      "elapsedMs": 304.9,
+      "elapsedMs": 909.5,
       "byteLength": 96954,
       "pageCount": 50,
       "domRows": 0,
@@ -120,8 +123,8 @@
         "listeners": 0
       },
       "active": {
-        "heapMb": 2.18,
-        "nodes": 329,
+        "heapMb": 2.14,
+        "nodes": 271,
         "listeners": 20
       },
       "afterDestroy": {
@@ -131,10 +134,10 @@
       }
     },
     "xlsx_25000_rows": {
-      "elapsedMs": 798,
+      "elapsedMs": 3166.5,
       "byteLength": 7086889,
       "pageCount": 1,
-      "domRows": 49,
+      "domRows": 39,
       "domLogLines": 0,
       "before": {
         "heapMb": 1.06,
@@ -142,18 +145,18 @@
         "listeners": 0
       },
       "active": {
-        "heapMb": 6.02,
-        "nodes": 850,
+        "heapMb": 6.16,
+        "nodes": 688,
         "listeners": 19
       },
       "afterDestroy": {
-        "heapMb": 1.25,
+        "heapMb": 1.28,
         "nodes": 18,
         "listeners": 0
       }
     },
     "log_2mb": {
-      "elapsedMs": 101.1,
+      "elapsedMs": 128.5,
       "byteLength": 2097165,
       "pageCount": 1,
       "domRows": 0,
@@ -179,37 +182,37 @@
     "snapshots": [
       {
         "cycle": 0,
-        "heapMb": 3.8,
+        "heapMb": 3.94,
         "nodes": 53,
         "listeners": 1
       },
       {
         "cycle": 25,
-        "heapMb": 4.23,
-        "nodes": 172,
+        "heapMb": 4.37,
+        "nodes": 162,
         "listeners": 16
       },
       {
         "cycle": 50,
-        "heapMb": 4.47,
-        "nodes": 65,
+        "heapMb": 4.53,
+        "nodes": 71,
         "listeners": 1
       },
       {
         "cycle": 75,
-        "heapMb": 4.67,
+        "heapMb": 4.75,
         "nodes": 154,
         "listeners": 16
       },
       {
         "cycle": 100,
-        "heapMb": 4.72,
-        "nodes": 148,
+        "heapMb": 4.79,
+        "nodes": 160,
         "listeners": 16
       }
     ],
-    "heapDeltaMb": 0.92,
-    "nodeDelta": 95,
+    "heapDeltaMb": 0.85,
+    "nodeDelta": 107,
     "listenerDelta": 15
   },
   "authChecks": [

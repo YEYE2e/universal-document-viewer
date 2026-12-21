@@ -58,6 +58,16 @@ export function createDefaultRegistry(): RendererRegistry {
   });
 
   registry.register({
+    id: 'pptx',
+    formats: ['pptx'],
+    priority: 100,
+    factory: async () => {
+      const { PptxRenderer } = await import('../renderers/pptx/index.js');
+      return new PptxRenderer();
+    },
+  });
+
+  registry.register({
     id: 'media',
     formats: ['mp4', 'webm', 'mp3', 'wav'],
     priority: 100,

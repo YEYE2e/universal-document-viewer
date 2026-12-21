@@ -46,7 +46,7 @@ describe('document-viewer integration', () => {
     el.remove();
   });
 
-  it('emits CONVERSION_REQUIRED for PPTX when no conversion provider is configured', async () => {
+  it('emits CONVERSION_REQUIRED for ODP when no conversion provider is configured', async () => {
     const el = createViewer();
     let err: DocumentErrorEventDetail | undefined;
     el.addEventListener(
@@ -57,14 +57,36 @@ describe('document-viewer integration', () => {
       { once: true },
     );
 
-    // Minimal ZIP header with ppt/ entry
+    const JSZip = (await import('jszip')).default;
+    const zip = new JSZip();
+    zip.file('mimetype', 'application/vnd.oasis.opendocument.presentation', { compression: 'STORE' });
+    zip.file('content.xml', '<office:document-content/>');
+    const bytes = await zip.generateAsync({ type: 'uint8array' });
+
+    await el.load(bytes, { filename: 'slides.odp' });
+    expect((err as DocumentErrorEventDetail | undefined)?.code).toBe('CONVERSION_REQUIRED');
+    el.remove();
+  });
+
+  it('routes PPTX through conversionProvider when preferConversionFormats includes pptx', async () => {
+    const el = createViewer();
+    let convertedCalled = false;
+    el.preferConversionFormats = ['pptx'];
+    el.conversionProvider = {
+      name: 'mock',
+      supportedFormats: ['pptx'],
+      convert: async () => {
+        convertedCalled = true;
+        throw new Error('Mock conversion invoked');
+      },
+    };
     const JSZip = (await import('jszip')).default;
     const zip = new JSZip();
     zip.file('ppt/presentation.xml', '<p/>');
     const bytes = await zip.generateAsync({ type: 'uint8array' });
 
-    await el.load(bytes, { filename: 'slides.pptx' });
-    expect((err as DocumentErrorEventDetail | undefined)?.code).toBe('CONVERSION_REQUIRED');
+    await el.load(bytes, { filename: 'deck.pptx' });
+    expect(convertedCalled).toBe(true);
     el.remove();
   });
 

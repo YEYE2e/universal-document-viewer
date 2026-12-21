@@ -10,6 +10,7 @@ import type {
   RendererContext,
   ViewerLanguage,
 } from '../../types/index.js';
+import { extractWordLayoutInfo, reconcileWordLayout } from './ooxml-layout-fix.js';
 
 const MIN_ZOOM = 0.25;
 const MAX_ZOOM = 3.0;
@@ -28,10 +29,14 @@ export class WordRenderer implements DocumentRenderer {
   private fitMode: FitMode = 'auto';
   private pageCount = 1;
   private currentPage = 1;
+  private naturalWidth = 794;
+  private naturalHeight = 1123;
   private rootEl: HTMLDivElement | null = null;
+  private sizerEl: HTMLDivElement | null = null;
   private scaleWrapper: HTMLDivElement | null = null;
   private sections: HTMLElement[] = [];
   private scrollCleanup: (() => void) | null = null;
+  private resizeObserver: ResizeObserver | null = null;
   private destroyed = false;
 
   getCapabilities(): RendererCapabilities {
@@ -39,7 +44,7 @@ export class WordRenderer implements DocumentRenderer {
       pagination: true,
       zoom: true,
       rotation: false,
-      fitModes: ['auto', 'width', 'actual'],
+      fitModes: ['auto', 'width', 'page', 'actual'],
       print: true,
       download: true,
       thumbnails: false,
@@ -57,7 +62,6 @@ export class WordRenderer implements DocumentRenderer {
     this.zoom = clampZoom(context.initialZoom || 1);
     this.destroyed = false;
 
-    // Validate ZIP structure and guard against zip bombs before parsing
     inspectZipArchive(context.bytes, context.securityPolicy);
 
     const t = getTranslations(this.language);
@@ -73,7 +77,11 @@ export class WordRenderer implements DocumentRenderer {
     if (!this.context || this.destroyed) return;
     const context = this.context;
 
-    const docxPreview = await import('docx-preview');
+    const [docxPreview, layoutInfo] = await Promise.all([
+      import('docx-preview'),
+      extractWordLayoutInfo(context.bytes).catch(() => null),
+    ]);
+
     if (this.destroyed || context.abortSignal.aborted) {
       throw new DocumentViewerError('ABORTED', 'DOCX rendering was cancelled.', {
         recoverable: true,
@@ -88,6 +96,9 @@ export class WordRenderer implements DocumentRenderer {
     const styleContainer = document.createElement('div');
     styleContainer.className = 'udv-word-styles';
 
+    const sizer = document.createElement('div');
+    sizer.className = 'udv-word-sizer';
+
     const scaleWrapper = document.createElement('div');
     scaleWrapper.className = 'udv-word-scale';
 
@@ -95,10 +106,12 @@ export class WordRenderer implements DocumentRenderer {
     bodyContainer.className = 'udv-word-body';
 
     scaleWrapper.append(bodyContainer);
-    root.append(styleContainer, scaleWrapper);
+    sizer.append(scaleWrapper);
+    root.append(styleContainer, sizer);
     context.container.append(root);
 
     this.rootEl = root;
+    this.sizerEl = sizer;
     this.scaleWrapper = scaleWrapper;
 
     try {
@@ -133,16 +146,16 @@ export class WordRenderer implements DocumentRenderer {
     // Defense-in-depth post-sanitization of parser-generated HTML and styles
     sanitizeRenderedDom(root, context.securityPolicy.allowExternalResources);
 
-    // Override docx-preview's gray wrapper background and ensure crisp table cell spacing
+    // Override docx-preview's gray wrapper background WITHOUT altering internal tables/images
     const overrideStyle = document.createElement('style');
     overrideStyle.textContent = `
       .udv-docx-wrapper,
       .docx-wrapper {
         background: transparent !important;
         padding: 0 !important;
-        display: flex;
-        flex-direction: column;
-        align-items: center;
+        display: flex !important;
+        flex-direction: column !important;
+        align-items: center !important;
       }
       section.udv-docx {
         background: #ffffff !important;
@@ -150,24 +163,37 @@ export class WordRenderer implements DocumentRenderer {
         box-shadow: var(--_udv-shadow) !important;
         border: 1px solid var(--_udv-border) !important;
         margin: 0 auto 16px !important;
-        max-width: 100%;
-      }
-      section.udv-docx table td,
-      section.udv-docx table th {
-        padding: 4px 8px;
+        max-width: none !important;
       }
     `;
     styleContainer.append(overrideStyle);
+
+    // Reconcile OOXML image anchors, wrap types, crops, rotations, and exact paper dimensions
+    if (layoutInfo) {
+      reconcileWordLayout(bodyContainer, layoutInfo);
+    }
 
     this.sections = Array.from(bodyContainer.querySelectorAll<HTMLElement>('section.udv-docx'));
     this.pageCount = Math.max(1, this.sections.length);
     this.currentPage = Math.min(Math.max(1, context.initialPage || 1), this.pageCount);
 
-    if (this.fitMode === 'width' || this.fitMode === 'auto') {
-      this.zoom = this.computeFitZoom();
+    // Measure true unscaled paper dimensions for layout sizer box
+    const firstSection = this.sections[0];
+    this.naturalWidth = Math.max(
+      firstSection?.offsetWidth ?? layoutInfo?.sections[0]?.widthPx ?? 794,
+      320,
+    );
+    this.naturalHeight = Math.max(
+      bodyContainer.scrollHeight || firstSection?.offsetHeight || 1123,
+      200,
+    );
+
+    if (this.fitMode === 'width' || this.fitMode === 'page' || this.fitMode === 'auto') {
+      this.zoom = this.computeFitZoom(this.fitMode);
     }
     this.applyZoom();
     this.setupScrollTracking();
+    this.setupResizeObserver();
 
     context.callbacks.onPageChange?.(this.currentPage, this.pageCount);
     context.callbacks.onZoomChange?.(this.zoom, this.fitMode);
@@ -176,20 +202,53 @@ export class WordRenderer implements DocumentRenderer {
     }
   }
 
-  private computeFitZoom(): number {
-    if (!this.context || !this.scaleWrapper) return 1;
-    const section = this.sections[0];
-    const naturalWidth = section ? Math.max(section.offsetWidth, 640) : 794;
-    const available = Math.max(240, this.context.container.clientWidth - 64);
-    const maxFit = this.fitMode === 'width' ? 1.25 : 1.15;
-    return clampZoom(Math.min(available / naturalWidth, maxFit));
+  private computeFitZoom(mode: FitMode): number {
+    if (!this.context) return 1;
+    const availableW = Math.max(200, this.context.container.clientWidth - 40);
+    const availableH = Math.max(200, this.context.container.clientHeight - 40);
+    const firstSecH = this.sections[0]?.offsetHeight || 1123;
+
+    if (mode === 'actual') return 1;
+    if (mode === 'page') return clampZoom(Math.min(availableW / this.naturalWidth, availableH / firstSecH));
+    if (mode === 'width') return clampZoom(Math.min(availableW / this.naturalWidth, 1.5));
+    return clampZoom(Math.min(availableW / this.naturalWidth, 1.25));
   }
 
   private applyZoom(): void {
-    if (!this.scaleWrapper) return;
-    this.scaleWrapper.style.transformOrigin = 'top center';
+    if (!this.scaleWrapper || !this.sizerEl) return;
+    const scaledW = Math.round(this.naturalWidth * this.zoom);
+    const scaledH = Math.round(this.naturalHeight * this.zoom);
+
+    this.scaleWrapper.style.width = `${this.naturalWidth}px`;
+    this.scaleWrapper.style.transformOrigin = 'top left';
     this.scaleWrapper.style.transform = this.zoom === 1 ? '' : `scale(${this.zoom})`;
-    this.scaleWrapper.style.width = this.zoom > 1 ? `${Math.round(this.zoom * 100)}%` : '';
+
+    // Sizer reserves the exact scaled footprint so scrolling never clips left/top edges
+    this.sizerEl.style.width = `${scaledW}px`;
+    this.sizerEl.style.minHeight = `${scaledH}px`;
+    this.sizerEl.style.height = `${scaledH}px`;
+  }
+
+  private setupResizeObserver(): void {
+    this.resizeObserver?.disconnect();
+    if (!this.context || typeof ResizeObserver === 'undefined') return;
+    let lastW = this.context.container.clientWidth;
+    let lastH = this.context.container.clientHeight;
+
+    this.resizeObserver = new ResizeObserver(() => {
+      if (!this.context || this.destroyed) return;
+      const cw = this.context.container.clientWidth;
+      const ch = this.context.container.clientHeight;
+      if (cw <= 0 || ch <= 0 || (cw === lastW && ch === lastH)) return;
+      lastW = cw;
+      lastH = ch;
+      if (this.fitMode !== 'actual') {
+        this.zoom = this.computeFitZoom(this.fitMode);
+        this.applyZoom();
+        this.context.callbacks.onZoomChange?.(this.zoom, this.fitMode);
+      }
+    });
+    this.resizeObserver.observe(this.context.container);
   }
 
   private setupScrollTracking(): void {
@@ -256,7 +315,7 @@ export class WordRenderer implements DocumentRenderer {
 
   setFitMode(mode: FitMode): void {
     this.fitMode = mode;
-    this.zoom = mode === 'actual' ? 1 : this.computeFitZoom();
+    this.zoom = this.computeFitZoom(mode);
     this.applyZoom();
     this.context?.callbacks.onZoomChange?.(this.zoom, this.fitMode);
   }
@@ -293,7 +352,10 @@ export class WordRenderer implements DocumentRenderer {
     this.destroyed = true;
     this.scrollCleanup?.();
     this.scrollCleanup = null;
+    this.resizeObserver?.disconnect();
+    this.resizeObserver = null;
     this.sections = [];
+    this.sizerEl = null;
     this.scaleWrapper = null;
     this.rootEl?.remove();
     this.rootEl = null;

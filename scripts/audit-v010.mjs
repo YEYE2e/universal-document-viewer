@@ -490,7 +490,7 @@ export { el };
         let detail = null;
         el.addEventListener('document-loaded', (e) => { detail = e.detail; }, { once: true });
         await el.load(f, { filename: f.split('/').pop() });
-        const domRows = el.shadowRoot?.querySelectorAll('tbody tr').length ?? 0;
+        const domRows = el.shadowRoot?.querySelectorAll('.udv-sheet-row-header-cell').length ?? 0;
         const domLogLines = el.shadowRoot?.querySelectorAll('.udv-log-line').length ?? 0;
         return {
           elapsedMs: Number((performance.now() - t0).toFixed(1)),

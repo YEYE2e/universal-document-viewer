@@ -26,7 +26,7 @@ export const FORMAT_CATEGORIES: Readonly<Record<DocumentFormat, DocumentCategory
   webm: 'media',
   mp3: 'media',
   wav: 'media',
-  pptx: 'convertible',
+  pptx: 'presentation',
   ppt: 'convertible',
   doc: 'convertible',
   odt: 'convertible',

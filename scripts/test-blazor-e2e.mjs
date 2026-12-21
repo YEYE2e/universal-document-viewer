@@ -11,6 +11,8 @@ const proc = spawn(
   [
     'run',
     '--no-build',
+    '-c',
+    'Release',
     '--project',
     resolve(root, 'examples/blazor-mudblazor/UniversalDocumentViewer.MudDemo.csproj'),
     '--urls',
@@ -78,8 +80,13 @@ try {
 
   // Switch MudTabs to Excel
   await page.getByRole('tab', { name: 'Excel (XLSX)' }).click();
-  await page.waitForSelector('.mud-tabs-panels table.udv-sheet-table', { timeout: 15_000 });
+  await page.waitForSelector('.mud-tabs-panels .udv-sheet-cells-layer', { timeout: 15_000 });
   console.log('Verified MudTabs (Excel XLSX)');
+
+  // Switch MudTabs to PowerPoint (PPTX)
+  await page.getByRole('tab', { name: 'PowerPoint (PPTX)' }).click();
+  await page.waitForSelector('.mud-tabs-panels .udv-pptx-slide', { timeout: 15_000 });
+  console.log('Verified MudTabs (PowerPoint PPTX)');
 
   // Capture light screenshot
   const shotDir = resolve(root, 'docs/screenshots');

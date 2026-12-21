@@ -29,7 +29,11 @@ describe('detectDocumentFormat', () => {
 
     const pptx = detectDocumentFormat(readFixture('sample.pptx'), 'sample.pptx');
     expect(pptx.format).toBe('pptx');
-    expect(pptx.category).toBe('convertible');
+    expect(pptx.category).toBe('presentation');
+
+    const odp = detectDocumentFormat(readFixture('sample.odp'), 'sample.odp');
+    expect(odp.format).toBe('odp');
+    expect(odp.category).toBe('convertible');
   });
 
   it('detects XLSX and XLS spreadsheets', () => {

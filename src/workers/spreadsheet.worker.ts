@@ -1,4 +1,8 @@
 import * as XLSX from '@e965/xlsx';
+import {
+  parseXlsxVisualData,
+  type SheetVisualData,
+} from '../renderers/spreadsheet/ooxml-xlsx.js';
 
 export interface ParsedMerge {
   s: { r: number; c: number };
@@ -11,6 +15,7 @@ export interface ParsedSheet {
   merges: ParsedMerge[];
   columnCount: number;
   rowCount: number;
+  visual?: SheetVisualData;
 }
 
 export interface ParseRequest {
@@ -25,10 +30,15 @@ export interface ParseResponse {
   error?: string;
 }
 
-export function parseWorkbookBytes(
+export async function parseWorkbookBytes(
   bytes: Uint8Array,
   format: 'xlsx' | 'xls' | 'csv',
-): ParsedSheet[] {
+): Promise<ParsedSheet[]> {
+  const visualPromise =
+    format === 'xlsx'
+      ? parseXlsxVisualData(bytes).catch(() => new Map<string, SheetVisualData>())
+      : Promise.resolve(new Map<string, SheetVisualData>());
+
   const workbook = XLSX.read(bytes, {
     type: 'array',
     cellFormula: false, // Never evaluate formulas
@@ -39,7 +49,9 @@ export function parseWorkbookBytes(
     ...(format === 'csv' ? { codepage: 65001 } : {}),
   });
 
+  const visualMap = await visualPromise;
   const sheets: ParsedSheet[] = [];
+
   for (const name of workbook.SheetNames) {
     const ws = workbook.Sheets[name];
     if (!ws) continue;
@@ -69,12 +81,27 @@ export function parseWorkbookBytes(
         }))
       : [];
 
+    const visual = visualMap.get(name);
+    // Ensure hidden/styled columns or rows beyond data bounds are still considered
+    let visualMaxCol = maxCols;
+    let visualMaxRow = rows.length;
+    if (visual) {
+      for (const img of visual.images) {
+        if (img.leftPx + img.widthPx > 0 && visualMaxCol < 4) visualMaxCol = 4;
+      }
+      if (visual.hiddenRows.length > 0) {
+        const maxH = Math.max(...visual.hiddenRows) + 1;
+        if (maxH > visualMaxRow) visualMaxRow = maxH;
+      }
+    }
+
     sheets.push({
       name,
       rows,
       merges,
-      columnCount: Math.max(maxCols, 1),
-      rowCount: rows.length,
+      columnCount: Math.max(visualMaxCol, 1),
+      rowCount: visualMaxRow,
+      ...(visual ? { visual } : {}),
     });
   }
 
@@ -85,16 +112,17 @@ export function parseWorkbookBytes(
 if (typeof self !== 'undefined' && typeof (self as unknown as Worker).postMessage === 'function') {
   self.addEventListener('message', (event: MessageEvent<ParseRequest>) => {
     const { id, bytes, format } = event.data;
-    try {
-      const sheets = parseWorkbookBytes(new Uint8Array(bytes), format);
-      const response: ParseResponse = { id, sheets };
-      (self as unknown as DedicatedWorkerGlobalScope).postMessage(response);
-    } catch (error) {
-      const response: ParseResponse = {
-        id,
-        error: error instanceof Error ? error.message : 'Failed to parse spreadsheet.',
-      };
-      (self as unknown as DedicatedWorkerGlobalScope).postMessage(response);
-    }
+    void parseWorkbookBytes(new Uint8Array(bytes), format)
+      .then((sheets) => {
+        const response: ParseResponse = { id, sheets };
+        (self as unknown as DedicatedWorkerGlobalScope).postMessage(response);
+      })
+      .catch((error: unknown) => {
+        const response: ParseResponse = {
+          id,
+          error: error instanceof Error ? error.message : 'Failed to parse spreadsheet.',
+        };
+        (self as unknown as DedicatedWorkerGlobalScope).postMessage(response);
+      });
   });
 }

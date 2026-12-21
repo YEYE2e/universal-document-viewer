@@ -642,11 +642,21 @@ export const VIEWER_STYLES = /* css */ `
     background: var(--_udv-bg);
   }
 
+  .udv-word-sizer {
+    position: relative;
+    margin: 0 auto;
+    flex-shrink: 0;
+  }
+
   .udv-word-scale {
-    max-width: 100%;
+    transform-origin: top left;
     display: flex;
     flex-direction: column;
-    align-items: center;
+    align-items: flex-start;
+  }
+
+  .udv-word-body {
+    width: 100%;
   }
 
   .udv-word-body .docx-wrapper,
@@ -661,81 +671,272 @@ export const VIEWER_STYLES = /* css */ `
     box-shadow: var(--_udv-shadow);
     border: 1px solid var(--_udv-border);
     margin: 0 auto 16px;
+    max-width: none;
   }
 
-  /* Spreadsheet (XLSX / XLS / CSV) */
+  /* Spreadsheet (XLSX / XLS / CSV) — faithful light paper palette regardless of viewer theme */
   .udv-sheet-root {
     width: 100%;
     height: 100%;
     display: flex;
     flex-direction: column;
-    background: var(--_udv-surface);
+    background: var(--_udv-bg);
+    color: #111827;
   }
 
   .udv-sheet-scroll {
     flex: 1;
     overflow: auto;
     position: relative;
+    padding-bottom: 16px;
+    background: var(--_udv-bg);
+    scrollbar-color: var(--_udv-scrollbar-thumb) var(--_udv-scrollbar-track);
   }
 
-  .udv-sheet-table {
-    border-collapse: separate;
-    border-spacing: 0;
-    font-size: 13px;
-    font-family: var(--_udv-font-family);
-    color: var(--_udv-text);
-    background: var(--_udv-surface);
-    min-width: 100%;
+  .udv-sheet-scroll:focus-visible {
+    outline: 2px solid var(--_udv-accent);
+    outline-offset: -2px;
   }
 
-  .udv-sheet-table th,
-  .udv-sheet-table td {
-    border-right: 1px solid var(--_udv-border);
-    border-bottom: 1px solid var(--_udv-border);
-    padding: 4px 8px;
-    max-width: 280px;
-    min-width: 72px;
-    white-space: nowrap;
+  .udv-sheet-canvas {
+    display: grid;
+    grid-template-columns: 46px 1fr;
+    grid-template-rows: 24px 1fr;
+    position: relative;
+    background: #ffffff;
+    color: #111827;
+    font-family: Calibri, Arial, system-ui, sans-serif;
+    font-size: 11pt;
+  }
+
+  .udv-sheet-corner-cell {
+    grid-column: 1;
+    grid-row: 1;
+    position: sticky;
+    top: 0;
+    left: 0;
+    z-index: 5;
+    width: 46px;
+    height: 24px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    background: #f1f5f9;
+    color: #64748b;
+    font-size: 11px;
+    font-weight: 600;
+    border-right: 1px solid #cbd5e1;
+    border-bottom: 1px solid #cbd5e1;
+    user-select: none;
+  }
+
+  .udv-sheet-col-headers {
+    grid-column: 2;
+    grid-row: 1;
+    position: sticky;
+    top: 0;
+    z-index: 4;
+    height: 24px;
+    background: #f1f5f9;
+    border-bottom: 1px solid #cbd5e1;
+    user-select: none;
+    overflow: hidden;
+  }
+
+  .udv-sheet-col-header {
+    position: absolute;
+    top: 0;
+    height: 24px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    background: #f1f5f9;
+    color: #475569;
+    font-size: 11px;
+    font-weight: 600;
+    border-right: 1px solid #cbd5e1;
+    overflow: hidden;
+  }
+
+  .udv-sheet-row-headers {
+    grid-column: 1;
+    grid-row: 2;
+    position: sticky;
+    left: 0;
+    z-index: 4;
+    width: 46px;
+    background: #f1f5f9;
+    border-right: 1px solid #cbd5e1;
+    user-select: none;
+    overflow: hidden;
+  }
+
+  .udv-sheet-row-header-cell {
+    position: absolute;
+    left: 0;
+    width: 46px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    background: #f1f5f9;
+    color: #475569;
+    font-size: 11px;
+    font-weight: 500;
+    font-variant-numeric: tabular-nums;
+    border-bottom: 1px solid #cbd5e1;
+    overflow: hidden;
+  }
+
+  .udv-sheet-cells-layer {
+    grid-column: 2;
+    grid-row: 2;
+    position: relative;
+    z-index: 1;
+    background: #ffffff;
+  }
+
+  .udv-sheet-cell {
+    position: absolute;
+    box-sizing: border-box;
+    display: flex;
+    align-items: center;
+    padding: 1px 4px;
     overflow: hidden;
     text-overflow: ellipsis;
-    height: 28px;
-    vertical-align: middle;
+    white-space: nowrap;
+    background: #ffffff;
+    color: #111827;
+    border-right: 1px solid #e2e8f0;
+    border-bottom: 1px solid #e2e8f0;
+    line-height: 1.2;
+    user-select: text;
   }
 
-  .udv-sheet-table thead th {
-    position: sticky;
-    top: 0;
-    z-index: 3;
-    background: var(--_udv-surface-muted);
-    color: var(--_udv-text-muted);
-    font-weight: 600;
-    text-align: center;
+  .udv-sheet-cell-text {
+    width: 100%;
+    overflow: hidden;
+    text-overflow: ellipsis;
   }
 
-  .udv-sheet-corner {
-    position: sticky;
-    left: 0;
-    top: 0;
-    z-index: 4 !important;
-    min-width: 48px !important;
-    width: 48px;
-  }
-
-  .udv-sheet-row-header {
-    position: sticky;
-    left: 0;
+  .udv-sheet-overlay-layer {
+    grid-column: 2;
+    grid-row: 2;
+    position: relative;
     z-index: 2;
-    background: var(--_udv-surface-muted);
-    color: var(--_udv-text-muted);
-    font-weight: 500;
-    text-align: right;
-    min-width: 48px !important;
-    width: 48px;
-    font-variant-numeric: tabular-nums;
+    pointer-events: none;
+    overflow: visible;
   }
 
-  .udv-sheet-spacer td {
-    background: transparent;
+  .udv-sheet-embedded-img {
+    position: absolute;
+    display: block;
+    object-fit: fill;
+    pointer-events: auto;
+    user-select: none;
+  }
+
+  .udv-sheet-embedded-chart {
+    position: absolute;
+    pointer-events: auto;
+    overflow: hidden;
+    background: #ffffff;
+    box-shadow: 0 1px 2px rgb(15 23 42 / 0.08);
+    border-radius: 3px;
+  }
+
+  .udv-sheet-chart-svg {
+    display: block;
+  }
+
+  /* PowerPoint (PPTX) */
+  .udv-pptx-root {
+    padding: 20px 16px;
+    min-height: 100%;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: 20px;
+    background: var(--_udv-bg);
+  }
+
+  .udv-pptx-slide-sizer {
+    position: relative;
+    margin: 0 auto;
+    flex-shrink: 0;
+  }
+
+  .udv-pptx-slide {
+    position: relative;
+    overflow: hidden;
+    background: #ffffff;
+    color: #0f172a;
+    box-shadow: var(--_udv-shadow);
+    border: 1px solid var(--_udv-border);
+    transform-origin: top left;
+    user-select: text;
+  }
+
+  .udv-pptx-slide-placeholder {
+    position: absolute;
+    inset: 0;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    color: #94a3b8;
+    font-size: 14px;
+    background: #f8fafc;
+  }
+
+  .udv-pptx-el {
+    position: absolute;
+    box-sizing: border-box;
+    transform-origin: center center;
+  }
+
+  .udv-pptx-svg-layer {
+    position: absolute;
+    inset: 0;
+    width: 100%;
+    height: 100%;
+    overflow: visible;
+    pointer-events: none;
+  }
+
+  .udv-pptx-text-box {
+    position: absolute;
+    inset: 0;
+    display: flex;
+    flex-direction: column;
+    overflow: hidden;
+    word-wrap: break-word;
+    overflow-wrap: break-word;
+  }
+
+  .udv-pptx-paragraph {
+    margin: 0;
+    white-space: pre-wrap;
+    line-height: 1.2;
+  }
+
+  .udv-pptx-img {
+    display: block;
+    user-select: none;
+    pointer-events: none;
+  }
+
+  .udv-pptx-table {
+    border-collapse: collapse;
+    table-layout: fixed;
+    width: 100%;
+    height: 100%;
+  }
+
+  .udv-pptx-table td {
+    box-sizing: border-box;
+    padding: 4px 6px;
+    overflow: hidden;
+    word-wrap: break-word;
+    vertical-align: middle;
   }
 
   /* Images & SVG */
@@ -743,18 +944,27 @@ export const VIEWER_STYLES = /* css */ `
     min-height: 100%;
     min-width: 100%;
     display: flex;
-    align-items: center;
-    justify-content: center;
     padding: 24px;
+    box-sizing: border-box;
+  }
+
+  .udv-image-frame {
+    position: relative;
+    margin: auto;
+    flex-shrink: 0;
   }
 
   .udv-image-el {
+    position: absolute;
+    left: 50%;
+    top: 50%;
     display: block;
     background: repeating-conic-gradient(rgb(148 163 184 / 0.14) 0% 25%, transparent 0% 50%) 50% / 16px 16px;
     box-shadow: var(--_udv-shadow);
     border-radius: 2px;
     transition: transform 140ms ease;
     max-width: none;
+    image-orientation: from-image;
   }
 
   /* Text / Code / Log / Markdown */

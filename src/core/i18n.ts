@@ -40,6 +40,7 @@ export interface ViewerTranslations {
   truncatedPreview: string;
   rowsCount: string;
   fidelityNoteWord: string;
+  fidelityNotePptx: string;
 }
 
 const EN: ViewerTranslations = {
@@ -83,6 +84,7 @@ const EN: ViewerTranslations = {
   truncatedPreview: 'Preview truncated for performance. Download to inspect the full file.',
   rowsCount: 'rows',
   fidelityNoteWord: 'DOCX rendered in browser; complex Word layouts may differ slightly.',
+  fidelityNotePptx: 'PPTX rendered in browser; animations and SmartArt are not supported.',
 };
 
 const ES: ViewerTranslations = {
@@ -128,6 +130,8 @@ const ES: ViewerTranslations = {
   rowsCount: 'filas',
   fidelityNoteWord:
     'DOCX renderizado en navegador; diseños complejos de Word pueden variar ligeramente.',
+  fidelityNotePptx:
+    'PPTX renderizado en navegador; las animaciones y SmartArt no están soportados.',
 };
 
 const DICTIONARIES: Record<ViewerLanguage, ViewerTranslations> = { en: EN, es: ES };

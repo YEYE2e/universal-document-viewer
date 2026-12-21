@@ -7,6 +7,7 @@ const root = resolve(import.meta.dirname, '..');
 const demoDir = resolve(root, 'examples/demo');
 const standaloneDir = resolve(root, 'dist/standalone');
 const fixturesDir = resolve(root, 'tests/fixtures/files');
+const referencesDir = resolve(root, 'examples/demo/references');
 const port = Number(process.env.DEMO_PORT || 4180);
 
 if (!existsSync(resolve(standaloneDir, 'index.js'))) {
@@ -37,6 +38,7 @@ const MIME = {
   '.xlsx': 'application/vnd.openxmlformats-officedocument.spreadsheetml.sheet',
   '.xls': 'application/vnd.ms-excel',
   '.pptx': 'application/vnd.openxmlformats-officedocument.presentationml.presentation',
+  '.odp': 'application/vnd.oasis.opendocument.presentation',
   '.csv': 'text/csv; charset=utf-8',
   '.txt': 'text/plain; charset=utf-8',
   '.log': 'text/plain; charset=utf-8',
@@ -76,6 +78,8 @@ const server = createServer((req, res) => {
     filePath = safeJoin(standaloneDir, pathname.slice('/udv/'.length));
   } else if (pathname.startsWith('/files/')) {
     filePath = safeJoin(fixturesDir, pathname.slice('/files/'.length));
+  } else if (pathname.startsWith('/references/')) {
+    filePath = safeJoin(referencesDir, pathname.slice('/references/'.length));
   } else {
     filePath = safeJoin(demoDir, pathname);
   }

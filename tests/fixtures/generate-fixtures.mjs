@@ -3,6 +3,7 @@ import { resolve } from 'node:path';
 import { deflateSync } from 'node:zlib';
 import JSZip from 'jszip';
 import * as XLSX from '@e965/xlsx';
+import { generateV020Fixtures } from './generate-v020-fixtures.mjs';
 
 const outDir = resolve(import.meta.dirname, 'files');
 mkdirSync(outDir, { recursive: true });
@@ -362,6 +363,7 @@ async function main() {
   writeFileSync(resolve(outDir, 'corrupt.pdf'), Buffer.from('%PDF-1.4\nnot-actually-valid-pdf-bytes'));
   writeFileSync(resolve(outDir, 'spoofed.txt'), generatePdf(1));
   writeFileSync(resolve(outDir, 'unsupported.xyz'), Buffer.from([0xde, 0xad, 0xbe, 0xef, 0x01, 0x02]));
+  await generateV020Fixtures(outDir);
 
   console.log(`Generated synthetic test fixtures in ${outDir}`);
 }

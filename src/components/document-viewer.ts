@@ -108,6 +108,7 @@ export class DocumentViewerElement extends BaseHTMLElement {
 
   private registry: RendererRegistry = defaultRendererRegistry;
   private _conversionProvider: ConversionProvider | null = null;
+  private _preferConversionFormats: DocumentFormat[] = [];
   private _requestConfig: RequestConfig | undefined;
   private _securityPolicy: SecurityPolicy = { ...DEFAULT_SECURITY_POLICY };
 
@@ -283,6 +284,13 @@ export class DocumentViewerElement extends BaseHTMLElement {
   }
   set conversionProvider(provider: ConversionProvider | null) {
     this._conversionProvider = provider;
+  }
+
+  get preferConversionFormats(): DocumentFormat[] {
+    return [...this._preferConversionFormats];
+  }
+  set preferConversionFormats(formats: readonly DocumentFormat[]) {
+    this._preferConversionFormats = [...formats];
   }
 
   get requestConfig(): RequestConfig | undefined {
@@ -488,8 +496,12 @@ export class DocumentViewerElement extends BaseHTMLElement {
       let renderMime = detection.mimeType;
       let convertedFrom: DocumentFormat | undefined;
 
-      // Optional conversion pathway for PPTX, PPT, DOC, ODT, ODS, ODP
-      if (!this.registry.has(renderFormat) && detection.category === 'convertible') {
+      // Optional conversion pathway for legacy formats or explicitly preferred formats
+      const prefersConversion =
+        this._preferConversionFormats.includes(renderFormat) &&
+        Boolean(this._conversionProvider?.supportedFormats.includes(renderFormat));
+
+      if (prefersConversion || (!this.registry.has(renderFormat) && detection.category === 'convertible')) {
         if (!this._conversionProvider || !this._conversionProvider.supportedFormats.includes(renderFormat)) {
           throw new DocumentViewerError(
             'CONVERSION_REQUIRED',

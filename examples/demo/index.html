@@ -12,9 +12,12 @@
     <header class="topbar">
       <div class="brand">
         <h1>Universal Document Viewer</h1>
-        <span class="version-pill">v0.1.1 · Local Demo</span>
+        <span class="version-pill">v0.2.0 · Local Demo</span>
       </div>
       <div style="display: flex; gap: 8px; flex-wrap: wrap;">
+        <button id="btn-compare" class="btn" type="button" hidden>
+          Comparar con referencia LibreOffice
+        </button>
         <button id="btn-auth-demo" class="btn" type="button">
           Probar PDF autenticado (header JS)
         </button>
@@ -76,17 +79,28 @@
       </aside>
 
       <main class="workspace">
-        <div class="viewer-shell">
-          <document-viewer
-            id="viewer"
-            theme="auto"
-            language="es"
-            fit-mode="width"
-            toolbar="true"
-            allow-download="true"
-            allow-print="true"
-            style="width: 100%; height: 100%;"
-          ></document-viewer>
+        <div id="compare-grid" class="compare-grid">
+          <div class="viewer-shell">
+            <document-viewer
+              id="viewer"
+              theme="auto"
+              language="es"
+              fit-mode="width"
+              toolbar="true"
+              allow-download="true"
+              allow-print="true"
+              style="width: 100%; height: 100%;"
+            ></document-viewer>
+          </div>
+          <aside id="ref-pane" class="ref-pane" hidden>
+            <div class="ref-header">
+              <strong id="ref-title">Referencia LibreOffice</strong>
+              <span id="ref-engine" class="version-pill"></span>
+            </div>
+            <div class="ref-body">
+              <img id="ref-img" alt="Referencia visual generada por LibreOffice" />
+            </div>
+          </aside>
         </div>
 
         <section class="telemetry">

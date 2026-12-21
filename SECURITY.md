@@ -11,15 +11,16 @@ Trust boundaries:
 3. **Optional conversion service** (Gotenberg or custom backend proxy).
 4. **Host application authentication** (cookies, sessions, authorization headers).
 
-## Mitigations Implemented in V0.1
+## Mitigations Implemented (v0.1 – v0.2.0)
 
 | Threat | Mitigation |
 | --- | --- |
 | Extension / MIME spoofing | Magic-byte, ZIP structure (OOXML/ODF), OLE2 header, and text-heuristic detection (`src/core/magic-bytes.ts`). Detected content overrides misleading declarations and shows a notice. |
 | XSS via Markdown / HTML | `marked` output is rendered via `safeSetHTML()`, preferring native `Element.prototype.setHTML` (Sanitizer API) with strict allowlist DOMPurify fallback (`ALLOW_ARIA_ATTR: false`, `ALLOW_DATA_ATTR: false`, `KEEP_CONTENT: false`) plus post-insert active-tag/handler stripping. |
-| XSS via SVG | Sanitized with DOMPurify SVG profile (forbidding `<script>`, `<foreignObject>`, `<iframe>`, `<a>`, `<animate*>`, `<style>`, event handlers, and external URLs), restored with `xmlns`, and rendered exclusively inside `<img>` via Blob URL (double isolation). |
+| XSS via SVG | Sanitized with DOMPurify SVG profile (forbidding `<script>`, `<foreignObject>`, `<iframe>`, `<a>`, `<animate*>`, `<style>`, event handlers, and external URLs), restored with `xmlns`, and rendered exclusively inside `<img>` via Blob URL (double isolation). Applies to standalone SVGs and embedded SVGs inside XLSX and PPTX. |
 | Active content in DOCX | `docx-preview` output DOM is post-sanitized by `sanitizeRenderedDom()` removing `<script>`, `<iframe>`, `<object>`, `<embed>`, `<form>`, `on*` handlers, unsafe URL schemes, and external `http(s):` CSS `@import`/`url()` by default. |
-| Macros & formula execution | SheetJS (`@e965/xlsx`) parses with `cellFormula: false`, `bookVBA: false`, `cellHTML: false`. Macros and formulas are never executed. |
+| Active content in PPTX | Custom zero-dependency OOXML XML parser (`src/ooxml/xml-parser.ts`) never executes scripts, macros, or `eval()`. All slide text renders exclusively via `textContent`. External image/media relationships (`TargetMode="External"`) are strictly ignored. |
+| Macros & formula execution | SheetJS (`@e965/xlsx`) parses with `cellFormula: false`, `bookVBA: false`, `cellHTML: false`. Our complementary OOXML style/image/chart extractor never executes macros or recalculates formulas. |
 | PDF active script evaluation | `pdfjs-dist` v6 runs inside a Web Worker; note `isEvalSupported` was removed in PDF.js v6. |
 | Plain text injection | TXT, JSON, XML, CSV raw, and LOG are rendered exclusively via `textContent`. |
 | Unsafe URLs | `validateDocumentUrl()` allows only `http:`, `https:`, `blob:`, and relative paths, blocking `javascript:`, `vbscript:`, unsafe `data:`, and control characters. |

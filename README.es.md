@@ -1,19 +1,21 @@
-# Universal Document Viewer (`v0.1.1`)
+# Universal Document Viewer (`v0.2.0`)
 
 [English](README.md) · [Política de seguridad](SECURITY.md) · [Changelog](CHANGELOG.md) · [Contribuir](CONTRIBUTING.md)
 
-Un Web Component nativo (`<document-viewer>`) con **núcleo sin dependencias** para visualizar PDF, Word (DOCX), hojas de cálculo (XLSX, XLS, CSV), imágenes/SVG, texto/código/Markdown y multimedia con **carga diferida dinámica**, **seguridad por capas**, **sin CDNs externos** y **compatibilidad prioritaria con Blazor y MudBlazor**.
+Un Web Component nativo (`<document-viewer>`) con **núcleo sin dependencias** para visualizar PDF, Word (DOCX), hojas de cálculo (XLSX, XLS, CSV), PowerPoint (PPTX), imágenes/SVG, texto/código/Markdown y multimedia con **carga diferida dinámica**, **fidelidad visual OOXML para Office**, **seguridad por capas**, **sin CDNs externos** y **compatibilidad prioritaria con Blazor y MudBlazor**.
 
 ## Capturas Reales
 
-| PDF (Tema Claro) | Hoja XLSX (Tema Oscuro, Celdas Combinadas) | Blazor y MudBlazor v9 |
+| Excel Estilizado (Cromo Oscuro, Papel Claro) | Word Layout e Imágenes Flotantes | PowerPoint PPTX (Directo en Navegador) |
 | --- | --- | --- |
-| ![PDF Tema Claro](docs/screenshots/pdf-light.png) | ![Hoja XLSX Tema Oscuro](docs/screenshots/spreadsheet-dark.png) | ![Blazor MudBlazor](docs/screenshots/blazor-mudblazor.png) |
+| ![Excel Styled Dark](docs/screenshots/v020/excel-styled-dark.png) | ![Word Layout](docs/screenshots/v020/word-layout.png) | ![PowerPoint Slide 1](docs/screenshots/v020/pptx-slide1.png) |
+
+Consulta las comparaciones completas antes/después frente a LibreOffice `26.8.2.2` en [docs/v0.2.0-visual-comparison.md](docs/v0.2.0-visual-comparison.md).
 
 ## Características Principales
 
 - **Web Component nativo**: Custom Element autónomo con Shadow DOM abierto, `ElementInternals` para semántica/estados ARIA, `@layer` y consultas `@container`.
-- **Núcleo ligero sin dependencias**: `17.58 KB` gzip (`dist/standalone/index.js`, muy por debajo del objetivo de `30 KB`). Cada motor se carga únicamente mediante `import()` dinámico cuando se necesita.
+- **Núcleo ligero sin dependencias**: `19.00 KB` gzip (`dist/standalone/index.js`, muy por debajo del objetivo de `30 KB`). Cada motor se carga únicamente mediante `import()` dinámico cuando se necesita.
 - **Sin CDNs ni telemetría**: Todos los chunks y Web Workers (`pdf.worker.min.mjs`, `spreadsheet.worker`) se resuelven de forma local relativa a `import.meta.url`, funcionando correctamente bajo subrutas.
 - **Seguridad en profundidad**: Detección por magic bytes, protección contra zip bombs, validación de URLs, sanitización estricta de SVG/Markdown/DOCX, macros y fórmulas deshabilitadas y cero tokens en atributos HTML.
 - **Temas e i18n**: Claro, oscuro y automático (`color-scheme`, `light-dark()`, fallback `prefers-color-scheme`, sin `:host-context()`), personalizable con variables CSS `--udv-*` y `::part()`. Español (`es`) e inglés (`en`).
@@ -29,7 +31,7 @@ npm install universal-document-viewer
 
 ### Standalone / Sin bundler / Blazor
 
-Utiliza el build ESM autocontenido en `dist/standalone/` (adjunto en la GitHub Release `v0.1.0`) o referencia la librería Razor opcional `UniversalDocumentViewer.Blazor`.
+Utiliza el build ESM autocontenido en `dist/standalone/` (adjunto en la GitHub Release `v0.2.0`) o referencia la librería Razor opcional `UniversalDocumentViewer.Blazor`.
 
 ## Demo Local Interactiva (Drag & Drop)
 
@@ -80,14 +82,15 @@ await viewer.load(file);
 | Formato | Modo | Motor | Notas / Limitaciones |
 | --- | --- | --- | --- |
 | **PDF** | Directo | `pdfjs-dist` v6 | Web Worker, render bajo demanda (`IntersectionObserver`), capa de texto seleccionable, zoom, ajuste ancho/página, rotación, miniaturas diferidas, contraseña, HTTP Range, impresión. |
-| **DOCX** | Directo | `docx-preview` + `jszip` | Renderiza texto, tablas, imágenes, encabezados, pies de página, notas y saltos de página en el navegador. Diseños complejos/SmartArt/control de cambios pueden diferir ligeramente de Microsoft Word. |
-| **XLSX, XLS, CSV** | Directo | `@e965/xlsx` (Web Worker) | Cuadrícula virtualizada (probada con 5.000 filas), encabezados fijos, celdas combinadas, pestañas de hojas, alternancia CSV texto/tabla. No ejecuta macros ni fórmulas. |
-| **PNG, JPG/JPEG, WebP, GIF, BMP** | Directo | `<img>` nativo | Zoom, modos de ajuste, rotación, impresión. |
+| **DOCX** | Directo | `docx-preview` + reconciliación OOXML | Renderiza texto, tablas, imágenes (inline, flotantes `wrapSquare`, marcas de agua `behindDoc`, rotación/recorte `srcRect`), encabezados, pies de página, notas y saltos de página con tamaño de papel exacto. SmartArt/control de cambios complejos pueden variar ligeramente respecto a Word. |
+| **XLSX, XLS, CSV** | Directo | `@e965/xlsx` + motor de estilos/dibujo OOXML | Virtualización 2D con CSS Grid (probada con 25.000 filas), colores de tema/indexados/tints, fuentes, bordes, alineación, ajuste de texto, filas/columnas ocultas, formato condicional (`cellIs`, `dataBar`, `colorScale`), imágenes incrustadas y gráficos SVG ligeros. Mantiene papel claro en modo oscuro. No ejecuta macros ni fórmulas. |
+| **PPTX** | Directo | Renderizador OOXML PPTX nativo (lazy `12.29 KB` gzip) | Diapositivas, temas/masters/layouts, fondos sólidos/degradados/imagen, 19+ formas SVG, rotación/alfa, grupos `<p:grpSp>`, tablas combinadas, conectores con flechas, imágenes recortadas, carga diferida y miniaturas SVG. Animaciones, transiciones y SmartArt no están soportados. |
+| **PNG, JPG/JPEG, WebP, GIF, BMP** | Directo | `<img>` nativo | Marco rotado exacto, `image-orientation: from-image`, `ResizeObserver`, zoom, modos de ajuste, rotación e impresión. |
 | **SVG** | Directo (sanitizado) | DOMPurify + Blob URL en `<img>` | Doble aislamiento: elimina etiquetas/eventos/URLs externas y se muestra exclusivamente dentro de `<img>`. |
 | **TXT, JSON, XML, LOG** | Directo | `textContent` nativo | Render seguro; formateo JSON/XML con vista cruda; vista de logs numerada (límite de vista previa 5.000 líneas / 500 KB). |
 | **Markdown** | Directo (sanitizado) | `marked` + Sanitizer API / DOMPurify | Usa `Element.prototype.setHTML` cuando está disponible o DOMPurify estricto como fallback; alternancia fuente/render. |
 | **MP4, WebM, MP3, WAV** | Directo | `<video>` / `<audio>` nativos | Depende de los códecs del navegador; muestra aviso de respaldo y descarga si no es reproducible. |
-| **PPTX, PPT, DOC, ODT, ODS, ODP** | Mediante conversión | `ConversionProvider` opcional | Sin renderizador nativo en V0.1 (ver [ADR-003](docs/adr/ADR-003-powerpoint-and-legacy-conversion-strategy.md)). Requiere proveedor configurado (ej. Gotenberg) o muestra aviso claro con descarga opcional. |
+| **PPT, DOC, ODT, ODS, ODP** | Mediante conversión | `ConversionProvider` opcional | Requiere proveedor configurado (ej. Gotenberg) o muestra aviso claro con descarga opcional. PPTX también puede enviarse a conversión con `viewer.preferConversionFormats = ['pptx']`. |
 
 ## Matriz de Compatibilidad
 

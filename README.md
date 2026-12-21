@@ -1,19 +1,21 @@
-# Universal Document Viewer (`v0.1.1`)
+# Universal Document Viewer (`v0.2.0`)
 
 [Español](README.es.md) · [Security Policy](SECURITY.md) · [Changelog](CHANGELOG.md) · [Contributing](CONTRIBUTING.md)
 
-A **zero-dependency core** native Web Component (`<document-viewer>`) that renders PDF, Word (DOCX), spreadsheets (XLSX, XLS, CSV), images/SVG, text/code/Markdown, and native media with **dynamic lazy loading**, **defense-in-depth security**, **no external CDNs**, and **first-class Blazor & MudBlazor compatibility**.
+A **zero-dependency core** native Web Component (`<document-viewer>`) that renders PDF, Word (DOCX), spreadsheets (XLSX, XLS, CSV), PowerPoint (PPTX), images/SVG, text/code/Markdown, and native media with **dynamic lazy loading**, **Office OOXML visual fidelity**, **defense-in-depth security**, **no external CDNs**, and **first-class Blazor & MudBlazor compatibility**.
 
 ## Screenshots
 
-| PDF (Light Theme) | Spreadsheet XLSX (Dark Theme, Merged Cells) | Blazor & MudBlazor v9 Showcase |
+| Excel Styled (Dark Chrome, Light Paper) | Word Layout & Floating Images | PowerPoint PPTX (Direct Browser) |
 | --- | --- | --- |
-| ![PDF Light Theme](docs/screenshots/pdf-light.png) | ![Spreadsheet Dark Theme](docs/screenshots/spreadsheet-dark.png) | ![Blazor MudBlazor Showcase](docs/screenshots/blazor-mudblazor.png) |
+| ![Excel Styled Dark](docs/screenshots/v020/excel-styled-dark.png) | ![Word Layout](docs/screenshots/v020/word-layout.png) | ![PowerPoint Slide 1](docs/screenshots/v020/pptx-slide1.png) |
+
+See full before/after comparisons against LibreOffice `26.8.2.2` in [docs/v0.2.0-visual-comparison.md](docs/v0.2.0-visual-comparison.md).
 
 ## Key Features
 
 - **Native Web Component**: Autonomous Custom Element with open Shadow DOM, `ElementInternals` accessibility semantics/states, `@layer`, and `@container` responsive queries.
-- **Zero-dependency core**: `17.58 KB` gzip (`dist/standalone/index.js`, well below the `30 KB` budget). Format engines load exclusively via dynamic `import()` when needed.
+- **Zero-dependency core**: `19.00 KB` gzip (`dist/standalone/index.js`, well below the `30 KB` budget). Format engines load exclusively via dynamic `import()` when needed.
 - **Zero external CDNs or telemetry**: All chunks and Web Workers (`pdf.worker.min.mjs`, `spreadsheet.worker`) resolve locally relative to `import.meta.url` — safe for nested subpath deployments and air-gapped networks.
 - **Defense-in-depth security**: Magic-byte detection, ZIP bomb guard, URL validation, strict SVG/Markdown/DOCX sanitization, macros/formulas disabled, and zero auth tokens in HTML attributes.
 - **Theming & i18n**: Light, dark, and automatic (`color-scheme`, `light-dark()`, `prefers-color-scheme` fallback — no `:host-context()`), customizable via `--udv-*` CSS custom properties and `::part()` hooks. English (`en`) and Spanish (`es`).
@@ -29,7 +31,7 @@ npm install universal-document-viewer
 
 ### Standalone / No-Bundler / Blazor
 
-Use the self-contained ESM build in `dist/standalone/` (attached to GitHub Release `v0.1.0`) or reference the optional `UniversalDocumentViewer.Blazor` Razor Class Library.
+Use the self-contained ESM build in `dist/standalone/` (attached to GitHub Release `v0.2.0`) or reference the optional `UniversalDocumentViewer.Blazor` Razor Class Library.
 
 ## Local Interactive Demo (Drag & Drop)
 
@@ -80,14 +82,15 @@ await viewer.load(file);
 | Format | Mode | Engine | Notes / Limitations |
 | --- | --- | --- | --- |
 | **PDF** | Direct | `pdfjs-dist` v6 | Web Worker, lazy page rendering (`IntersectionObserver`), selectable text layer, zoom, fit-width/fit-page, rotation, lazy thumbnails, password prompt, HTTP Range support, print. |
-| **DOCX** | Direct | `docx-preview` + `jszip` | Renders text, tables, images, headers, footers, footnotes, and page breaks in browser. Complex Word layouts/SmartArt/tracked changes may differ slightly from Microsoft Word. |
-| **XLSX, XLS, CSV** | Direct | `@e965/xlsx` (Web Worker) | Virtualized grid for large sheets (tested with 5,000 rows), sticky row/col headers, merged cells, sheet tabs, CSV raw/grid toggle. Macros (`bookVBA: false`) and formulas (`cellFormula: false`) are never executed. |
-| **PNG, JPG/JPEG, WebP, GIF, BMP** | Direct | Native `<img>` | Zoom, fit modes, rotation, print. |
+| **DOCX** | Direct | `docx-preview` + OOXML layout pass | Renders text, tables, images (inline, floating `wrapSquare`, `behindDoc` watermarks, rotated/cropped `srcRect`), headers, footers, footnotes, and page breaks with exact paper geometry. Complex SmartArt/tracked changes may differ slightly from Microsoft Word. |
+| **XLSX, XLS, CSV** | Direct | `@e965/xlsx` + OOXML style/drawing engine | 2D CSS Grid virtualization (tested up to 25,000 rows), theme/indexed/tinted colors, fonts, borders, alignment, wraps, hidden rows/cols, conditional formatting (`cellIs`, `dataBar`, `colorScale`), embedded images, and lightweight SVG charts. Always preserves light-paper workbook colors in dark mode. Macros and formulas are never executed. |
+| **PPTX** | Direct | Native OOXML PPTX renderer (lazy `12.29 KB` gzip) | Slides, themes/masters/layouts, solid/gradient/image backgrounds, 19+ preset shapes, rotation/alpha, `<p:grpSp>` groups, merged tables, connectors/arrowheads, cropped images, lazy mounting, and SVG thumbnails. Animations, transitions, and SmartArt are not supported. |
+| **PNG, JPG/JPEG, WebP, GIF, BMP** | Direct | Native `<img>` | Exact rotated bounding frame, `image-orientation: from-image`, `ResizeObserver`, zoom, fit modes, rotation, print. |
 | **SVG** | Direct (sanitized) | DOMPurify + `<img>` Blob URL | Double-isolated: active tags/attributes/external refs stripped, rendered strictly inside `<img>` (never inline DOM). |
 | **TXT, JSON, XML, LOG** | Direct | Native `textContent` | Safe plain rendering; JSON/XML formatting with raw toggle; line-numbered log view (capped at 5,000 lines / 500 KB preview). |
 | **Markdown** | Direct (sanitized) | `marked` + Sanitizer API / DOMPurify | Uses native `Element.prototype.setHTML` when available, strict DOMPurify fallback otherwise; raw toggle. |
 | **MP4, WebM, MP3, WAV** | Direct | Native `<video>` / `<audio>` | Subject to browser codec support; shows fallback notice with download option if unsupported. |
-| **PPTX, PPT, DOC, ODT, ODS, ODP** | Conversion-assisted | Optional `ConversionProvider` | Not natively rendered in V0.1 (see [ADR-003](docs/adr/ADR-003-powerpoint-and-legacy-conversion-strategy.md)). Requires explicit provider (e.g. Gotenberg) or shows clear fallback + download option. |
+| **PPT, DOC, ODT, ODS, ODP** | Conversion-assisted | Optional `ConversionProvider` | Requires explicit provider (e.g. Gotenberg) or shows clear fallback + download option. PPTX can also opt into conversion via `viewer.preferConversionFormats = ['pptx']`. |
 
 ## Compatibility Matrix
 

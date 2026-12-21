@@ -1,6 +1,6 @@
 {
   "name": "universal-document-viewer",
-  "version": "0.1.1",
+  "version": "0.2.0",
   "description": "Zero-dependency core native Web Component (<document-viewer>) for universal, secure, lazy-loaded document viewing in any web framework including vanilla JS, React, Vue, Angular, and Blazor/MudBlazor.",
   "type": "module",
   "license": "MIT",
@@ -21,6 +21,8 @@
     "pdf",
     "docx",
     "xlsx",
+    "pptx",
+    "powerpoint",
     "csv",
     "markdown",
     "svg",
