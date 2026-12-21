@@ -692,6 +692,12 @@ export class PdfRenderer implements DocumentRenderer {
     this.scrollListener?.();
     this.scrollListener = null;
     this.thumbnailCache.clear();
+    // Release GPU canvas backing buffers explicitly
+    for (const slot of this.slots) {
+      slot.canvas.width = 0;
+      slot.canvas.height = 0;
+      slot.textLayerDiv.replaceChildren();
+    }
     this.slots = [];
     this.rootEl?.remove();
     this.rootEl = null;

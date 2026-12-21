@@ -133,6 +133,32 @@ export class WordRenderer implements DocumentRenderer {
     // Defense-in-depth post-sanitization of parser-generated HTML and styles
     sanitizeRenderedDom(root, context.securityPolicy.allowExternalResources);
 
+    // Override docx-preview's gray wrapper background and ensure crisp table cell spacing
+    const overrideStyle = document.createElement('style');
+    overrideStyle.textContent = `
+      .udv-docx-wrapper,
+      .docx-wrapper {
+        background: transparent !important;
+        padding: 0 !important;
+        display: flex;
+        flex-direction: column;
+        align-items: center;
+      }
+      section.udv-docx {
+        background: #ffffff !important;
+        color: #0f172a !important;
+        box-shadow: var(--_udv-shadow) !important;
+        border: 1px solid var(--_udv-border) !important;
+        margin: 0 auto 16px !important;
+        max-width: 100%;
+      }
+      section.udv-docx table td,
+      section.udv-docx table th {
+        padding: 4px 8px;
+      }
+    `;
+    styleContainer.append(overrideStyle);
+
     this.sections = Array.from(bodyContainer.querySelectorAll<HTMLElement>('section.udv-docx'));
     this.pageCount = Math.max(1, this.sections.length);
     this.currentPage = Math.min(Math.max(1, context.initialPage || 1), this.pageCount);
@@ -154,8 +180,9 @@ export class WordRenderer implements DocumentRenderer {
     if (!this.context || !this.scaleWrapper) return 1;
     const section = this.sections[0];
     const naturalWidth = section ? Math.max(section.offsetWidth, 640) : 794;
-    const available = Math.max(240, this.context.container.clientWidth - 40);
-    return clampZoom(Math.min(available / naturalWidth, this.fitMode === 'auto' ? 1.25 : 2));
+    const available = Math.max(240, this.context.container.clientWidth - 64);
+    const maxFit = this.fitMode === 'width' ? 1.25 : 1.15;
+    return clampZoom(Math.min(available / naturalWidth, maxFit));
   }
 
   private applyZoom(): void {

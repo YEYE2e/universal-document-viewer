@@ -100,4 +100,29 @@ describe('document-viewer integration', () => {
     a.remove();
     b.remove();
   });
+
+  it('prefers File.name over a stale filename attribute when loading a local file', async () => {
+    const el = createViewer();
+    el.setAttribute('filename', 'old-report.pdf');
+    let loadedName = '';
+    el.addEventListener('document-loaded', (e) => {
+      loadedName = (e as CustomEvent<DocumentLoadedEventDetail>).detail.filename;
+    });
+
+    const file = new File(['dropped text payload'], 'dropped-note.txt', { type: 'text/plain' });
+    await el.load(file);
+
+    expect(loadedName).toBe('dropped-note.txt');
+    el.remove();
+  });
+
+  it('handles disconnect and reconnect cleanly without listener errors', async () => {
+    const el = createViewer();
+    await el.load(new TextEncoder().encode('First'), { filename: 'first.txt' });
+    el.remove();
+    document.body.append(el);
+    await el.load(new TextEncoder().encode('Second'), { filename: 'second.txt' });
+    expect(el.shadowRoot?.querySelector('pre')?.textContent).toContain('Second');
+    el.remove();
+  });
 });

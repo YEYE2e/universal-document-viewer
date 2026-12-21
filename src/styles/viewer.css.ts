@@ -633,28 +633,33 @@ export const VIEWER_STYLES = /* css */ `
 
   /* Word (DOCX) */
   .udv-word-root {
-    padding: 16px;
+    padding: 20px 16px;
     overflow: auto;
     min-height: 100%;
     display: flex;
     flex-direction: column;
     align-items: center;
+    background: var(--_udv-bg);
   }
 
   .udv-word-scale {
     max-width: 100%;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
   }
 
   .udv-word-body .docx-wrapper,
   .udv-word-body .udv-docx-wrapper {
-    background: transparent;
-    padding: 0;
+    background: transparent !important;
+    padding: 0 !important;
   }
 
   .udv-word-body section.udv-docx {
     background: #ffffff;
     color: #0f172a;
     box-shadow: var(--_udv-shadow);
+    border: 1px solid var(--_udv-border);
     margin: 0 auto 16px;
   }
 

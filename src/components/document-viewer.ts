@@ -123,6 +123,7 @@ export class DocumentViewerElement extends BaseHTMLElement {
   private rawMode = false;
   private thumbnailsOpen = false;
   private isConnectedOnce = false;
+  private hostListenersBound = false;
   private pendingSrcLoad = false;
   private loadSequence = 0;
 
@@ -327,6 +328,12 @@ export class DocumentViewerElement extends BaseHTMLElement {
     this.loadSequence++;
     const hadDoc = Boolean(this.activeBytes || this.resources.getRenderer());
     const prevFilename = this.activeFilename;
+    this.hostListenersBound = false;
+    this.activeBytes = null;
+    this.lastSource = null;
+    this.viewportEl.replaceChildren();
+    this.sidebarEl.replaceChildren();
+    this.sheetTabsEl.replaceChildren();
     void this.resources.disposeAll().then(() => {
       if (hadDoc) {
         this.emit('document-destroyed', {
@@ -421,8 +428,29 @@ export class DocumentViewerElement extends BaseHTMLElement {
             ? 'buffer'
             : 'provider';
 
-    const filenameHint = options?.filename ?? this.filename ?? undefined;
-    const mimeHint = options?.mimeType ?? this.mimeType ?? undefined;
+    const isFileSource =
+      (typeof File !== 'undefined' && source instanceof File) ||
+      Object.prototype.toString.call(source) === '[object File]';
+    const embeddedFilename = isFileSource
+      ? (source as File).name || undefined
+      : typeof source === 'object' &&
+          source !== null &&
+          !(source instanceof URL) &&
+          typeof (source as { filename?: unknown }).filename === 'string'
+        ? (source as { filename: string }).filename || undefined
+        : undefined;
+    const embeddedMime =
+      typeof source === 'object' &&
+      source !== null &&
+      !(source instanceof URL) &&
+      typeof (source as { mimeType?: unknown; type?: unknown }).mimeType === 'string'
+        ? (source as { mimeType: string }).mimeType || undefined
+        : typeof Blob !== 'undefined' && source instanceof Blob && source.type
+          ? source.type
+          : undefined;
+
+    const filenameHint = options?.filename ?? embeddedFilename ?? this.filename ?? undefined;
+    const mimeHint = options?.mimeType ?? embeddedMime ?? this.mimeType ?? undefined;
     const formatHint = detectFormatHint(filenameHint, mimeHint);
 
     this.showLoading(0, undefined);
@@ -651,10 +679,14 @@ export class DocumentViewerElement extends BaseHTMLElement {
   async destroy(): Promise<void> {
     this.loadSequence++;
     const prevFilename = this.activeFilename;
+    this.hostListenersBound = false;
     await this.resources.disposeAll();
     this.activeBytes = null;
+    this.lastSource = null;
     this.activeCapabilities = EMPTY_CAPABILITIES;
     this.viewportEl.replaceChildren();
+    this.sidebarEl.replaceChildren();
+    this.sheetTabsEl.replaceChildren();
     this.emit('document-destroyed', {
       ...(prevFilename ? { filename: prevFilename } : {}),
       reason: 'destroy',
@@ -1041,6 +1073,9 @@ export class DocumentViewerElement extends BaseHTMLElement {
   }
 
   private bindHostListeners(): void {
+    if (this.hostListenersBound) return;
+    this.hostListenersBound = true;
+
     const onKeyDown = (event: KeyboardEvent): void => {
       const target = event.composedPath()[0] as HTMLElement | undefined;
       if (
@@ -1120,6 +1155,7 @@ export class DocumentViewerElement extends BaseHTMLElement {
     document.addEventListener('fullscreenchange', onFullscreenChange);
 
     this.resources.addCleanup(() => {
+      this.hostListenersBound = false;
       this.removeEventListener('keydown', onKeyDown);
       document.removeEventListener('fullscreenchange', onFullscreenChange);
     });
