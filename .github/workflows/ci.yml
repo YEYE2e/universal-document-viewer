@@ -49,13 +49,6 @@ jobs:
       - name: Dependency audit (high/critical)
         run: npm run audit:deps
 
-      - name: Upload built dist artifact
-        uses: actions/upload-artifact@v4
-        with:
-          name: udv-dist
-          path: dist/
-          retention-days: 7
-
   e2e-cross-browser:
     name: Playwright E2E (${{ matrix.browser }})
     needs: js-build-and-test
@@ -75,11 +68,8 @@ jobs:
       - name: Install dependencies
         run: npm ci
 
-      - name: Download built dist artifact
-        uses: actions/download-artifact@v4
-        with:
-          name: udv-dist
-          path: dist/
+      - name: Build distributions
+        run: npm run build
 
       - name: Generate test fixtures
         run: npm run fixtures:generate
@@ -89,14 +79,6 @@ jobs:
 
       - name: Run Playwright E2E tests
         run: npx playwright test --project=${{ matrix.browser }}
-
-      - name: Upload Playwright report on failure
-        if: failure()
-        uses: actions/upload-artifact@v4
-        with:
-          name: playwright-report-${{ matrix.browser }}
-          path: playwright-report/
-          retention-days: 7
 
   dotnet-blazor:
     name: Blazor RCL & MudBlazor Showcase Build
@@ -114,15 +96,10 @@ jobs:
         with:
           dotnet-version: 10.0.x
 
-      - name: Download built dist artifact
-        uses: actions/download-artifact@v4
-        with:
-          name: udv-dist
-          path: dist/
-
-      - name: Sync standalone assets and sample fixtures
+      - name: Install dependencies and build standalone assets
         run: |
-          npm ci --ignore-scripts
+          npm ci
+          npm run build
           npm run fixtures:generate
           npm run sync:blazor
 
