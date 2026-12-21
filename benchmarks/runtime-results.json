@@ -1,0 +1,41 @@
+{
+  "measuredAt": "2026-12-21T21:40:02.336Z",
+  "timings": {
+    "pdf": {
+      "file": "/files/sample.pdf",
+      "durationMs": 289.9,
+      "byteLength": 1720,
+      "pageCount": 3
+    },
+    "docx": {
+      "file": "/files/sample.docx",
+      "durationMs": 100.8,
+      "byteLength": 2822,
+      "pageCount": 1
+    },
+    "xlsx_5000_rows": {
+      "file": "/files/large.xlsx",
+      "durationMs": 201.5,
+      "byteLength": 1184410,
+      "pageCount": 1
+    },
+    "png": {
+      "file": "/files/sample.png",
+      "durationMs": 23.1,
+      "byteLength": 351,
+      "pageCount": 1
+    },
+    "markdown": {
+      "file": "/files/sample.md",
+      "durationMs": 39.3,
+      "byteLength": 294,
+      "pageCount": 1
+    }
+  },
+  "memoryCycles": {
+    "cycles": 15,
+    "heapBeforeMb": 10.01,
+    "heapAfterMb": 12.09,
+    "deltaMb": 2.09
+  }
+}
